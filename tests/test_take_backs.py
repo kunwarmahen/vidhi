@@ -93,6 +93,23 @@ def test_a_taken_back_version_is_not_listed_and_an_older_one_comes_back(served, 
         market.get(served, "hello", Path("/nonexistent"))
 
 
+@pytest.mark.parametrize("backwards", [False, True])
+def test_the_newest_is_the_last_approved_whatever_order_the_disk_lists(
+        served, keys, monkeypatch, backwards):
+    # Both approved within one second: a tie, which the folder's order broke
+    # on GitHub's machines and not on the one this was written on.
+    from datetime import UTC, datetime
+    queued = [market.publish(served, text, "pat") for text in (V1, V2)]
+    times = iter(datetime(2026, 5, 1, 9, 0, 0, n, UTC) for n in (100, 200))
+    monkeypatch.setattr(market, "now_utc", lambda: next(times))
+    for one in queued:
+        market.approve(served, one["id"], keys["rita"][0], "rita")
+    plain = Path.iterdir
+    monkeypatch.setattr(Path, "iterdir",
+                        lambda self: iter(sorted(plain(self), reverse=backwards)))
+    assert [i["version"] for i in market.index(served)] == ["2"]
+
+
 def test_the_installer_pauses_the_exact_text_and_tells_its_owner(
         served, keys, state, store, roads):
     _listed(served, keys, V1)

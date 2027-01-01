@@ -530,7 +530,10 @@ class Market:
             target.mkdir(parents=True)
             (target / "routine.toml").write_text(text)
             (target / "routine.toml.sig").write_text(signature)
-            meta.update(reviewer=signer, approved_at=iso(now_utc()))
+            # to the microsecond: two versions approved within one second
+            # would tie, and the folder's order pick which is newest
+            meta.update(reviewer=signer,
+                        approved_at=now_utc().isoformat(timespec="microseconds"))
             (target / "meta.json").write_text(json.dumps(meta, indent=2))
             shutil.rmtree(folder)
             return {**meta, "status": "listed"}
@@ -609,7 +612,7 @@ class Market:
             versions = self._versions(name_dir)
             if not versions:
                 continue
-            newest = max(versions, key=lambda v: (_meta(v).get("approved_at") or ""))
+            newest = _newest(versions)
             meta = _meta(newest)
             try:
                 item = read_item((newest / "routine.toml").read_text())
@@ -651,7 +654,7 @@ class Market:
         versions = self._versions(folder) if folder.is_dir() else []
         if not versions:
             raise MarketError(f"no routine {name} is listed")
-        newest = max(versions, key=lambda v: (_meta(v).get("approved_at") or ""))
+        newest = _newest(versions)
         text = (newest / "routine.toml").read_text()
         return {**_meta(newest), "kind": kind_of(text), "toml": text,
                 "signature": (newest / "routine.toml.sig").read_text()}
@@ -683,6 +686,11 @@ def _meta(folder: Path) -> dict:
         return data if isinstance(data, dict) else {}
     except (OSError, ValueError):
         return {}
+
+
+def _newest(versions: list[Path]) -> Path:
+    """The one approved last."""
+    return max(versions, key=lambda v: _meta(v).get("approved_at") or "")
 
 
 def _safe(word: str) -> str:
