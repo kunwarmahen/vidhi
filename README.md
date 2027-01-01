@@ -1,5 +1,7 @@
 # Vidhi
 
+[![tests](https://github.com/kunwarmahen/vidhi/actions/workflows/tests.yml/badge.svg)](https://github.com/kunwarmahen/vidhi/actions/workflows/tests.yml)
+
 **Routines you draw once, which a schedule, a watch, a button or a chat
 can start.**
 
