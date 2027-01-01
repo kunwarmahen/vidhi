@@ -89,24 +89,30 @@ uv run vidhi serve                       # the page (its link has the token)
 With Sarathi, Vidhi is already running in the house: its card is on
 Sarathi's home page, and `/routines` works in every chat.
 
-A run of the morning brief with a local model (`qwen3.8:latest`), the
-real weather, Gmail and NPR:
+A run of the morning brief with a local model (`qwen3.8-64k:latest`),
+the real weather, calendar and NPR, and a Gmail sign-in that had ended
+(the event is changed here):
 
 ```
-run 376559f9 of morning-brief: done
+run 0e459fdc of morning-brief: done
   done     Today's weather
-  done     Unread mail
-           No threads match 'is:unread newer_than:1d'.
+  done     Today's calendar
+  failed   Unread mail  (failed; optional, so the run went on)
   done     Headlines
   done     Write the brief
-           70° / 44°, clear, 0% rain — light jacket for the cool morning, otherwise easy.
-           Russell Brand sentenced to over 10 years for rape and sexual assault.
-           Supreme Court to hear a case that could reshape legal accountability …
+           High 50, low 25, 0% rain, fog; coat and layers.
+           10:30–11:30 am  Dentist, Main Street
+           All day: New Year's Day
+           Pope Leo XIV urges peace, warns against "worship of power."
+           …
+           Couldn't read: mail.
   done     Send it to me
 ```
 
-The three fetches started in the same second; the brief waited only for
-the slowest. Forty-nine seconds in all, most of it the model.
+The four fetches started in the same second; the brief waited only for
+the slowest. Fifty-nine seconds in all, most of it the model. A part that
+can't be read is named, never guessed
+([notes/10](notes/10-a-brief-that-says-what-it-missed.md)).
 
 ## A routine, written down
 
@@ -354,6 +360,6 @@ deploy/
   public-market-tailscale.sh   the marketplace alone, behind Tailscale Funnel
 ```
 
-`uv run pytest` runs the tests (166); `uv run ruff check src tests` the
+`uv run pytest` runs the tests (168); `uv run ruff check src tests` the
 lint. No dependencies: the standard library, plus OpenSSH's `ssh-keygen`
 for signatures.

@@ -226,9 +226,15 @@ def test_a_template_can_be_read_whole_before_it_is_installed(page, state, store)
 
 
 def test_a_plain_template_says_nothing_needs_a_closer_look(page):
+    status, seen = _call(page, "GET", "/api/templates/cold-night")
+    assert status == 200 and seen["look_closer"] == [] and seen["source"] == "vidhi"
+
+
+def test_a_page_opened_with_your_sign_in_is_said(page):
     status, seen = _call(page, "GET", "/api/templates/morning-brief")
-    assert seen["look_closer"] == [] and seen["source"] == "vidhi"
-    assert seen["accounts"] == ["gmail"] and "api.open-meteo.com" in seen["reaches"]
+    assert seen["look_closer"] == [
+        "Today's calendar: OPENS A PAGE SIGNED IN AS YOU (google_open) and reads it"]
+    assert seen["accounts"] == ["google", "gmail"] and "api.open-meteo.com" in seen["reaches"]
 
 
 def test_a_marketplace_run_here_is_in_the_backup_and_none_is_not(state, tmp_path,

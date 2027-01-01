@@ -1,11 +1,13 @@
 name = "morning-brief"
 title = "Morning brief"
 about = """
-Today's weather, your unread mail and the news headlines, fetched at the
-same time, then put together into one short message by the model and sent
-to you. Mail and headlines are optional: if one can't be reached, the
-brief goes without it."""
-version = "1"
+Today's weather, your Google Calendar, your unread mail and the news
+headlines, fetched at the same time, then put together into one short
+message by the model and sent to you. If the calendar, the mail or the
+headlines can't be read, the brief still comes, and says which part is
+missing. For one you don't use, delete its step, and its lines in
+"Write the brief"."""
+version = "2"
 author = "vidhi"
 
 [inputs.latitude]
@@ -30,7 +32,7 @@ label = "Which Gmail account (as you named it in Setu)"
 default = "personal"
 
 [needs]
-setu = ["gmail"]
+setu = ["google", "gmail"]
 
 [[steps]]
 id = "weather"
@@ -40,12 +42,20 @@ args = { url = "https://api.open-meteo.com/v1/forecast?latitude={{inputs.latitud
 at = [40, 40]
 
 [[steps]]
+id = "calendar"
+title = "Today's calendar"
+call = "google_open"
+args = { url = "https://calendar.google.com/calendar/u/0/r/day" }
+optional = true
+at = [40, 170]
+
+[[steps]]
 id = "mail"
 title = "Unread mail"
 call = "mcp__gmail__search_threads"
 args = { account = "{{inputs.mail_account}}", query = "is:unread newer_than:1d", max_results = 10 }
 optional = true
-at = [40, 170]
+at = [40, 300]
 
 [[steps]]
 id = "news"
@@ -53,30 +63,44 @@ title = "Headlines"
 call = "web_fetch"
 args = { url = "https://feeds.npr.org/1001/rss.xml" }
 optional = true
-at = [40, 300]
+at = [40, 430]
 
 [[steps]]
 id = "brief"
 title = "Write the brief"
 ask = """
-Write my morning brief for {{run.date}}, in at most 8 short lines, plain
-text, no headings. First the weather (high, low, chance of rain, what to
-wear), then mail worth my attention (sender and subject, skip
-newsletters), then the three biggest headlines. Leave out any part that
-is empty.
+Write my morning brief for {{run.date}}, in at most 12 short lines, plain
+text, no headings, no greeting. In this order:
+
+1. The weather, in one line: high, low, chance of rain, what to wear.
+2. Today's events that have a time, in time order, one line each: the
+   time, what it is, and where if it says. Then all-day events together
+   in one line. Only today's; the page also has menus and a small month
+   calendar, which are not events.
+3. Mail worth my attention, one line each: sender and subject. Skip
+   newsletters and offers.
+4. The three biggest headlines, one line each.
+
+If a part was read and has nothing in it, leave it out. If there is
+nothing at all between a part's marks, or only a sign-in page or an
+error, that part could not be read: say so in one short last line, such
+as "Couldn't read: mail." Never guess what it would have said.
 
 The weather (JSON from open-meteo; weather_code is the WMO code):
 {{weather}}
+
+My calendar's page for today:
+{{calendar}}
 
 My unread mail from the last day:
 {{mail}}
 
 The news feed:
 {{news}}"""
-at = [330, 170]
+at = [330, 235]
 
 [[steps]]
 id = "send"
 title = "Send it to me"
 notify = "{{brief}}"
-at = [600, 170]
+at = [600, 235]

@@ -283,7 +283,8 @@ PLAIN_READS = ("web_fetch", "read_file", "list_dir", "grep", "glob")
 def look_closer(routine: rt.Routine) -> list[str]:
     """What deserves a second look before a yes, in capitals: a step that
     runs the agent with its tools, a call whose arguments come from an
-    earlier step, a tool that is neither a plain read nor a connected
+    earlier step, a page opened with a connected site's sign-in
+    (``google_open``), a tool that is neither a plain read nor a connected
     account's. A reviewer is shown these; so is a person about to install."""
     out = []
     for step in routine.steps:
@@ -295,7 +296,9 @@ def look_closer(routine: rt.Routine) -> list[str]:
             if rt.uses_results(step.args):
                 out.append(f"{name}: CALLS {step.body} WITH WHAT AN EARLIER STEP FOUND "
                            "(it runs only if that tool only reads)")
-            if step.body not in PLAIN_READS and not step.body.startswith("mcp__"):
+            if step.body.endswith("_open") and step.body != "browser_open":
+                out.append(f"{name}: OPENS A PAGE SIGNED IN AS YOU ({step.body}) and reads it")
+            elif step.body not in PLAIN_READS and not step.body.startswith("mcp__"):
                 out.append(f"{name}: CALLS {step.body}, which is not a plain read: check "
                            "what it does")
     return out

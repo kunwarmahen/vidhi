@@ -210,6 +210,22 @@ def test_every_template_that_comes_with_vidhi_reads(name):
     assert rt.parse(rt.dump(routine)).as_dict() == routine.as_dict()
 
 
-def test_the_morning_brief_fetches_three_things_at_once():
+def test_the_morning_brief_fetches_four_things_at_once():
     text = (files("vidhi") / "catalog" / "morning-brief.toml").read_text()
-    assert rt.parse(text).order()[0] == ["weather", "mail", "news"]
+    routine = rt.parse(text)
+    assert routine.order()[0] == ["weather", "calendar", "mail", "news"]
+    assert [s.id for s in routine.steps if s.optional] == ["calendar", "mail", "news"]
+    assert rt.cost(routine) == "1 model ask per run"
+
+
+def test_a_part_the_morning_brief_could_not_read_is_empty_between_its_marks():
+    text = (files("vidhi") / "catalog" / "morning-brief.toml").read_text()
+    routine = rt.parse(text)
+    asked = rt.fill(routine.step("brief").body,
+                    {"weather": "W", "calendar": "", "mail": "M", "news": "N"},
+                    {}, {"date": "Friday 01 January 2027"}, fence=True)
+    assert "brief for Friday 01 January 2027" in asked
+    after = asked.split("My calendar's page for today:")[1]
+    between = after.split("<<<", 1)[1].split(">>>", 1)[0]
+    assert between.strip() == "", "nothing there, which the prompt calls not read"
+    assert "could not be read" in asked
