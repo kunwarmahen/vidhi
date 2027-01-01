@@ -202,7 +202,8 @@ def test_a_long_prompt_survives_the_round_trip():
     assert rt.parse(rt.dump(routine)).step("a").body == routine.step("a").body
 
 
-@pytest.mark.parametrize("name", ["morning-brief", "price-then-plan", "cold-night"])
+@pytest.mark.parametrize("name", ["morning-brief", "price-then-plan", "cold-night",
+                                  "set-thermostat", "turn-on-or-off"])
 def test_every_template_that_comes_with_vidhi_reads(name):
     text = (files("vidhi") / "catalog" / f"{name}.toml").read_text()
     routine = rt.parse(text)

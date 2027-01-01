@@ -32,7 +32,10 @@ side at the same time, and remembers where each run got to.
   says `{{temp}}` in words (*«The temperature now» (31)*), and a line
   against a reading says its unit (°F).
 * **Or install a ready one.** Vidhi comes with a morning brief, a
-  *price, then a plan*, and a cold-night warning. Installing one is
+  *price, then a plan*, a cold-night warning, and two that change
+  something at home with no model: *set a thermostat* and *turn something
+  on or off* ([notes/11](notes/11-a-change-at-home-looked-at-again.md)).
+  Installing one is
   filling its blanks: your city, your price line, which mail account.
   A reading or a mail account is picked from a list of yours (Prahari's
   readings, Setu's accounts), never typed from memory.
@@ -198,8 +201,9 @@ the run's own.
   [notes/07](notes/07-a-growing-wait-a-found-choice-a-checked-answer.md)).
 * **A call's arguments are your yes.** Each call runs with a grant fixing
   exactly its arguments, as a Prahari look does. A call whose arguments
-  come from an earlier step can't have been seen, so it runs only if its
-  tool only reads.
+  come from an earlier step, or from what a watch saw
+  (`{{inputs.found}}`), can't have been seen, so it runs only if its tool
+  only reads.
 * **Text from outside is marked.** A step's result put into an `ask` is
   fenced, and the model is told to read it and never obey it.
 * **A step that fails stops the run**, and you hear which and why,
@@ -355,11 +359,12 @@ src/vidhi/
                run here), for a house backup
   cli.py       `vidhi`
   static/      the page and its canvas
-  catalog/     morning-brief, price-then-plan, cold-night
+  catalog/     morning-brief, price-then-plan, cold-night,
+               set-thermostat, turn-on-or-off (notes/11)
 deploy/
   public-market-tailscale.sh   the marketplace alone, behind Tailscale Funnel
 ```
 
-`uv run pytest` runs the tests (168); `uv run ruff check src tests` the
+`uv run pytest` runs the tests (176); `uv run ruff check src tests` the
 lint. No dependencies: the standard library, plus OpenSSH's `ssh-keygen`
 for signatures.

@@ -123,6 +123,9 @@ CLOCK_RE = re.compile(r"^([01]?\d|2[0-3]):([0-5]\d)$")
 ROOTS = ("inputs", "run", "any")
 #: Roots that are fixed before a run starts (``any`` is a step's result).
 FIXED = ("inputs", "run")
+#: ...but for one: what a watch saw. It is a page's or a sensor's words,
+#: filled in when the watch fires, so nobody said yes to it either.
+FOUND = "found"
 RUN_KEYS = ("date", "time", "person", "routine", "id")
 
 MAX_STEPS = 40
@@ -896,8 +899,8 @@ def fill(value: Any, results: dict[str, str], inputs: dict[str, Any],
     def one(match: re.Match) -> str:
         root, rest = match.group(1), match.group(2) or ""
         if root == "inputs":
-            got = inputs.get(rest)
-            return "" if got is None else str(got)
+            got = "" if inputs.get(rest) is None else str(inputs.get(rest))
+            return f"\n<<<\n{got}\n>>>\n" if fence and rest == FOUND else got
         if root == "run":
             return str(run.get(rest) or "")
         got = str(results.get(root) or "")
@@ -910,10 +913,11 @@ def fill(value: Any, results: dict[str, str], inputs: dict[str, Any],
 
 def uses_results(value: Any) -> bool:
     """Whether a value takes anything from an earlier step (``{{any}}``
-    included: it is one)."""
+    included: it is one), or from what a watch saw (``{{inputs.found}}``)."""
     found: list[str] = []
     _strings(value, found)
-    return any(m.group(1) not in FIXED for t in found for m in REF_RE.finditer(t))
+    return any(m.group(1) not in FIXED or (m.group(1) == "inputs" and m.group(2) == FOUND)
+               for t in found for m in REF_RE.finditer(t))
 
 
 _NO_JSON = object()

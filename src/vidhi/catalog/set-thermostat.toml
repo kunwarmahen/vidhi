@@ -1,0 +1,98 @@
+name = "set-thermostat"
+title = "Set a thermostat"
+about = """
+Puts one thermostat in heat, cool or another mode, leaving its temperature
+as it is, looks again to see that it did, and tells you. If it was already
+so, nothing is done or said. No model is asked. A good one to start from a
+watch: when outside-temp drops below 60, heat."""
+version = "1"
+author = "vidhi"
+
+[inputs.home]
+kind = "account"
+service = "homeassistant"
+label = "Which Home Assistant (as you named it in Setu)"
+
+[inputs.thing]
+kind = "text"
+label = "The thermostat's name in Home Assistant (climate.upstairs)"
+
+[inputs.name]
+kind = "text"
+label = "What you call it"
+default = "The thermostat"
+
+[inputs.mode]
+kind = "text"
+label = "heat, cool, heat_cool, auto or off"
+default = "heat"
+
+[inputs.found]
+kind = "text"
+label = "Why (a watch fills this in with what it saw)"
+default = "you started it"
+
+[needs]
+setu = ["homeassistant"]
+
+[[steps]]
+id = "now"
+title = "How it is now"
+call = "mcp__homeassistant__get_state"
+args = { account = "{{inputs.home}}", entity_id = "{{inputs.thing}}" }
+pick = "text:^[^\n]*: ([^\n]+)"
+at = [40, 120]
+
+[[steps]]
+id = "already"
+title = "Already so?"
+check = "{{now}}"
+equals = "{{inputs.mode}}"
+at = [260, 120]
+
+[[steps]]
+id = "act"
+title = "Set it"
+call = "mcp__homeassistant__call_service"
+args = { account = "{{inputs.home}}", domain = "climate", service = "set_hvac_mode", entity_id = "{{inputs.thing}}", data = { hvac_mode = "{{inputs.mode}}" } }
+only_if = "not already"
+at = [480, 120]
+
+[[steps]]
+id = "settle"
+title = "Give it a moment"
+wait = "20s"
+after = ["act"]
+only_if = "not already"
+at = [700, 120]
+
+[[steps]]
+id = "look"
+title = "Look again"
+call = "mcp__homeassistant__get_state"
+args = { account = "{{inputs.home}}", entity_id = "{{inputs.thing}}" }
+pick = "text:^[^\n]*: ([^\n]+)"
+after = ["settle"]
+only_if = "not already"
+at = [920, 120]
+
+[[steps]]
+id = "did"
+title = "Did it change?"
+check = "{{look}}"
+equals = "{{inputs.mode}}"
+at = [1140, 120]
+
+[[steps]]
+id = "say"
+title = "Say it's done"
+notify = "{{inputs.name}}: now {{look}}. Why: {{inputs.found}}."
+only_if = "did"
+at = [1360, 50]
+
+[[steps]]
+id = "sorry"
+title = "Say it didn't change"
+notify = "{{inputs.name}}: I asked for {{inputs.mode}}, but it still says {{look}}. Why: {{inputs.found}}."
+only_if = "not did"
+at = [1360, 190]

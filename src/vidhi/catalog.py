@@ -7,7 +7,8 @@ Three places, looked through in this order:
 * ``~/.vidhi/market/*.toml`` -- templates installed from a marketplace,
   each beside the reviewer's signature it came with (market.py);
 * the templates that come with Vidhi (``vidhi/catalog/``): the morning
-  brief, price-then-plan, and a cold-night warning.
+  brief, price-then-plan, a cold-night warning, and two that change
+  something at home (set-thermostat, turn-on-or-off).
 
 A name found in an earlier place hides the same name in a later one, so
 a person's own copy of ``morning-brief`` is the one they get.

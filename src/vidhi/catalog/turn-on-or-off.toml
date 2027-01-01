@@ -1,0 +1,98 @@
+name = "turn-on-or-off"
+title = "Turn something on or off"
+about = """
+Turns one light, switch or fan on or off, looks again to see that it did,
+and tells you. If it was already so, nothing is done or said. No model is
+asked. A good one to start from a watch or a schedule: when outside-temp
+drops below 45, turn the fan off."""
+version = "1"
+author = "vidhi"
+
+[inputs.home]
+kind = "account"
+service = "homeassistant"
+label = "Which Home Assistant (as you named it in Setu)"
+
+[inputs.thing]
+kind = "text"
+label = "Its name in Home Assistant (fan.bedroom)"
+
+[inputs.name]
+kind = "text"
+label = "What you call it"
+default = "It"
+
+[inputs.to]
+kind = "text"
+label = "on or off"
+default = "off"
+
+[inputs.found]
+kind = "text"
+label = "Why (a watch fills this in with what it saw)"
+default = "you started it"
+
+[needs]
+setu = ["homeassistant"]
+
+[[steps]]
+id = "now"
+title = "How it is now"
+call = "mcp__homeassistant__get_state"
+args = { account = "{{inputs.home}}", entity_id = "{{inputs.thing}}" }
+pick = "text:^[^\n]*: ([^\n]+)"
+at = [40, 120]
+
+[[steps]]
+id = "already"
+title = "Already so?"
+check = "{{now}}"
+equals = "{{inputs.to}}"
+at = [260, 120]
+
+[[steps]]
+id = "act"
+title = "Turn it on or off"
+call = "mcp__homeassistant__call_service"
+args = { account = "{{inputs.home}}", domain = "", service = "turn_{{inputs.to}}", entity_id = "{{inputs.thing}}" }
+only_if = "not already"
+at = [480, 120]
+
+[[steps]]
+id = "settle"
+title = "Give it a moment"
+wait = "20s"
+after = ["act"]
+only_if = "not already"
+at = [700, 120]
+
+[[steps]]
+id = "look"
+title = "Look again"
+call = "mcp__homeassistant__get_state"
+args = { account = "{{inputs.home}}", entity_id = "{{inputs.thing}}" }
+pick = "text:^[^\n]*: ([^\n]+)"
+after = ["settle"]
+only_if = "not already"
+at = [920, 120]
+
+[[steps]]
+id = "did"
+title = "Did it change?"
+check = "{{look}}"
+equals = "{{inputs.to}}"
+at = [1140, 120]
+
+[[steps]]
+id = "say"
+title = "Say it's done"
+notify = "{{inputs.name}}: now {{look}}. Why: {{inputs.found}}."
+only_if = "did"
+at = [1360, 50]
+
+[[steps]]
+id = "sorry"
+title = "Say it didn't change"
+notify = "{{inputs.name}}: I asked for {{inputs.to}}, but it still says {{look}}. Why: {{inputs.found}}."
+only_if = "not did"
+at = [1360, 190]
