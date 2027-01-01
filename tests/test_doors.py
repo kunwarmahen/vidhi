@@ -10,6 +10,7 @@ queueing.
 from __future__ import annotations
 
 import json
+import re
 import urllib.error
 import urllib.request
 
@@ -46,6 +47,38 @@ def _call(base, method, path, body=None, token=TOKEN):
 
 def test_the_api_needs_its_token(page):
     assert _call(page, "GET", "/api/routines", token="wrong")[0] == 401
+
+
+def test_everything_the_page_names_is_served_from_here(page):
+    # Its look, its menu and its fonts are this program's own files:
+    # nothing is fetched from anywhere else, and nothing else is served.
+    def get(name):
+        with urllib.request.urlopen(page + name, timeout=10) as res:
+            return res.headers, res.read()
+    html, css = get("/")[1].decode(), get("/house.css")[1].decode()
+    named = (re.findall(r'(?:href|src)="([^"#$]+)"', html)
+             + re.findall(r'url\("([^"]+)"\)', css))
+    assert {"house.css", "house.js", "favicon.svg", "fonts/mulish.woff2"} <= set(named)
+    assert not [n for n in named if "//" in n]
+    for name in named:
+        headers, body = get("/" + name)
+        assert body
+        if name.endswith(".woff2"):
+            assert headers["Content-Type"] == "font/woff2" and body[:4] == b"wOF2"
+    with pytest.raises(urllib.error.HTTPError) as refused:
+        get("/fonts/OFL.txt")
+    refused.value.close()
+
+
+def test_the_page_hears_what_starts_each_routine_in_one_ask(page, monkeypatch):
+    asked = []
+    monkeypatch.setattr("vidhi.starters.starts_all", lambda store, owner, work:
+                        asked.append(owner) or {"hello": [{"by": "samay", "id": "s1"}]})
+    assert _call(page, "GET", "/api/starts?owner=asha") == (
+        200, {"hello": [{"by": "samay", "id": "s1"}]})
+    assert _call(page, "GET", "/api/starts")[0] == 200
+    assert asked == ["asha", "local"]
+    assert _call(page, "GET", "/api/starts", token="wrong")[0] == 401
 
 
 def test_the_page_installs_runs_and_shows_a_run(page, store, roads):

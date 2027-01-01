@@ -15,6 +15,8 @@ served by ``vidhi serve``.
     POST   /api/routines/OWNER/NAME/starts     {by: samay, when, inputs} or {by: prahari,
                                                reading, test, inputs}: make one
     DELETE /api/routines/OWNER/NAME/starts/BY/ID   remove one of its own
+    GET    /api/starts?owner=                  what starts each of this person's
+                                               routines, by routine
     DELETE /api/routines/OWNER/NAME
     POST   /api/try           {toml | routine, step, owner, inputs, results}: one step
                               done now, nothing kept or sent (runner.try_step)
@@ -46,7 +48,7 @@ served by ``vidhi serve``.
 
 A TOKEN, ALWAYS, as Prahari's page has: any web page you visit can send
 a request to 127.0.0.1, so every ``/api`` call carries ``Authorization:
-Bearer``. The page is a static file with no data in it; its link carries
+Bearer``. The page is a few static files with no data in them; its link carries
 the token after ``#``, which a browser never sends anywhere.
 
 THE PAGE IS THE COMPUTER'S. Like Prahari's page, it shows every person's
@@ -138,6 +140,9 @@ class Api:
         if parts == ["indriyas"] and method == "GET":
             owner = (query.get("owner") or [LOCAL])[0].strip() or LOCAL
             return 200, self.runner.roads.readings(owner)
+        if parts == ["starts"] and method == "GET":
+            owner = (query.get("owner") or [LOCAL])[0].strip() or LOCAL
+            return 200, starters.starts_all(self.store, owner, self.state / "work")
         if parts == ["pages"] and method == "GET":
             return 200, starters.pages(self.state / "work")
         if parts == ["accounts"] and method == "GET":
@@ -345,12 +350,19 @@ def _q(query: dict, key: str) -> str | None:
     return values[0] if values and values[0] else None
 
 
-def page() -> bytes:
-    return files("vidhi").joinpath("static/index.html").read_bytes()
+#: The page's files, each by the address it is served at: nothing else in
+#: the folder is, and nothing is asked of anyone else.
+STATIC = {"/": ("index.html", "text/html; charset=utf-8"),
+          "/index.html": ("index.html", "text/html; charset=utf-8"),
+          "/house.css": ("house.css", "text/css; charset=utf-8"),
+          "/house.js": ("house.js", "text/javascript; charset=utf-8"),
+          "/favicon.svg": ("favicon.svg", "image/svg+xml"),
+          **{f"/fonts/{n}.woff2": (f"fonts/{n}.woff2", "font/woff2")
+             for n in ("mulish", "cormorant", "tiro-titles", "noto-hindi")}}
 
 
-def favicon() -> bytes:
-    return files("vidhi").joinpath("static/favicon.svg").read_bytes()
+def static(name: str) -> bytes:
+    return files("vidhi").joinpath("static", name).read_bytes()
 
 
 def public_address(raw: str | None) -> str | None:
@@ -446,11 +458,12 @@ def _handler(server: VidhiServer):
         def log_message(self, *args):
             pass
 
-        def _send(self, status: int, body: bytes, kind: str) -> None:
+        def _send(self, status: int, body: bytes, kind: str,
+                  keep: str = "no-store") -> None:
             self.send_response(status)
             self.send_header("Content-Type", kind)
             self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "no-store")
+            self.send_header("Cache-Control", keep)
             self.send_header("X-Content-Type-Options", "nosniff")
             self.end_headers()
             self.wfile.write(body)
@@ -476,10 +489,10 @@ def _handler(server: VidhiServer):
 
         def _dispatch(self, method: str) -> None:
             url = urlparse(self.path)
-            if method == "GET" and url.path in ("/", "/index.html"):
-                return self._send(200, page(), "text/html; charset=utf-8")
-            if method == "GET" and url.path == "/favicon.svg":
-                return self._send(200, favicon(), "image/svg+xml")
+            if method == "GET" and url.path in STATIC:
+                name, kind = STATIC[url.path]
+                return self._send(200, static(name), kind,
+                                  "max-age=604800" if kind == "font/woff2" else "no-store")
             if url.path == "/market" or url.path.startswith("/market/"):
                 if server.shop is None:
                     return self._json(404, {"detail": "no marketplace here"})

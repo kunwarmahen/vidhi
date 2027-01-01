@@ -28,7 +28,8 @@ side at the same time, and remembers where each run got to.
   the same time. The page says, as you draw, what's wrong, the order it
   will run in, and in words what it touches.
 * **See what it did, and try a step.** Each box says what it gave in the
-  last run (*✓ 31*, *✓ yes*, *– skipped*). **Try this step** does one
+  last run (*✓ 31*, *✓ yes*, *– skipped*), and the routine's row on the
+  page shows its steps hanging in order, coloured the same way. **Try this step** does one
   step now: a reading is read and a check checks, but a question or a
   message is only written out, never sent. Under each field, *Reads as*
   says `{{temp}}` in words (*«The temperature now» (31)*), and a line
@@ -66,7 +67,7 @@ side at the same time, and remembers where each run got to.
 * **Anything can start one.** **Run now** on the page; `/routines run 1`
   in a chat; *"do my morning brief"* to your agent; a Samay schedule
   (*every day at 7:00*); a Prahari watch (*when the porch gets below
-  60*), which hands over what it saw. The card's **What starts it**
+  60*), which hands over what it saw. **Change → What starts it**
   lists them all and adds one (*at 20:00*, *when outside-temp is below
   35*); so do Samay's and Prahari's pages and `/routines at` / `on` in
   a chat.
@@ -91,8 +92,16 @@ uv run vidhi run morning-brief           # runs here, and shows each step
 uv run vidhi serve                       # the page (its link has the token)
 ```
 
-With Sarathi, Vidhi is already running in the house: its card is on
-Sarathi's home page, and `/routines` works in every chat.
+The page has three views. **Routines** has a row for each, its steps
+hanging from the line in the order they run, with **Run now**, **Draw**,
+**Pause**, **Change** (its blanks, what starts it, what it touches,
+**Remove**) and **Its runs**. **Runs** opens each run onto its steps and
+what they gave. **Get more** has the ready ones and the marketplace's. A
+question that waits for you is above all three
+([notes/12](notes/12-the-houses-look.md)).
+
+With Sarathi, Vidhi is already running in the house: **Routines** in
+Sarathi's menu opens its page, and `/routines` works in every chat.
 
 A run of the morning brief with a local model (`qwen3.8-64k:latest`),
 the real weather, calendar and NPR, and a Gmail sign-in that had ended
@@ -240,7 +249,7 @@ person it was put to. [notes/02](notes/02-a-run-that-asks.md).
 
 | From | How |
 |---|---|
-| Vidhi's page | **Run now** on its card, with this run's inputs; its **What starts it** lists every schedule and watch that starts it, and makes one: *at 20:00*, or *when outside-temp is below 35* ([notes/09](notes/09-what-starts-it-and-a-step-tried.md)) |
+| Vidhi's page | **Run now** on its row, with this run's inputs; **Change**, then **What starts it** lists every schedule and watch that starts it, and makes one: *at 20:00*, or *when outside-temp is below 35* ([notes/09](notes/09-what-starts-it-and-a-step-tried.md)) |
 | a chat (Dvara) | `/routines` lists them; `/routines run 1` starts one; `/routines 1` says how it went |
 | your agent | *"do my morning brief"*: `run_routine`, after your yes on a card that lists everything it touches |
 | Samay | a schedule with `--runner vidhi` and the routine's name as its prompt (`samay add morning-brief --runner vidhi --when "at 07:00"`), or `routine` on the agent's `create_schedule`; `--input city=Cary` (or `routine_inputs`) gives that schedule its own values |
@@ -360,13 +369,14 @@ src/vidhi/
   keeps.py     `vidhi keeps --json`: the state folder (and a marketplace
                run here), for a house backup
   cli.py       `vidhi`
-  static/      the page and its canvas
+  static/      the page and its canvas (index.html), and the look and menu it
+               shares with the house (house.css, house.js, fonts/: notes/12)
   catalog/     morning-brief, price-then-plan, cold-night,
                set-thermostat, turn-on-or-off (notes/11)
 deploy/
   public-market-tailscale.sh   the marketplace alone, behind Tailscale Funnel
 ```
 
-`uv run pytest` runs the tests (178); `uv run ruff check src tests` the
+`uv run pytest` runs the tests (180); `uv run ruff check src tests` the
 lint. No dependencies: the standard library, plus OpenSSH's `ssh-keygen`
 for signatures.

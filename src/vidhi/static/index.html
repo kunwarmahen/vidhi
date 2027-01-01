@@ -5,210 +5,280 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vidhi</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#fffef9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12162b" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="house.css">
 <style>
-/* Vidhi's page. One accent (saffron, the rite: the one main button, a
-   question waiting) on the family's cool paper; each step kind has its
-   own quiet colour on the canvas. No fonts are fetched. Light and dark
-   are the same tokens swapped. */
-:root {
-  color-scheme: light;
-  --paper: #f5f4f0; --sheet: #fcfbf8; --sunk: #ebe8e1; --line: #d9d4ca;
-  --ink: #1f1d1a; --ink-2: #514c44; --ink-3: #777066;
-  --accent: #b5651d; --accent-ink: #ffffff; --accent-soft: rgba(181, 101, 29, .12);
-  --ok: #2c7a52; --needs: #8b3a6f; --bad: #b3261e; --quiet: #7b7a72;
-  --k-call: #2f6f8f; --k-ask: #6b4fa0; --k-read: #2c7a52; --k-check: #9a6a00;
-  --k-person: #8b3a6f; --k-wait: #6f6a62; --k-notify: #1f5fbf; --k-repeat: #a0452c;
-  --focus: rgba(181, 101, 29, .45);
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans",
-          "Helvetica Neue", Arial, sans-serif;
-  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --deva: "Noto Sans Devanagari", "Noto Serif Devanagari", "Mangal",
-          "Kohinoor Devanagari", system-ui, sans-serif;
-  --measure: 980px;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --paper: #13120f; --sheet: #1a1915; --sunk: #23211c; --line: #34312a;
-    --ink: #ece8e1; --ink-2: #b8b1a5; --ink-3: #8f887c;
-    --accent: #e3954e; --accent-ink: #1a1007; --accent-soft: rgba(227, 149, 78, .16);
-    --ok: #5cc28c; --needs: #d48bbd; --bad: #f07b6f; --quiet: #8f8e85;
-    --k-call: #5fa8c9; --k-ask: #a98ee0; --k-read: #5cc28c; --k-check: #d9a93a;
-    --k-person: #d48bbd; --k-wait: #a49e94; --k-notify: #7aa7f0; --k-repeat: #e08a6c;
-    --focus: rgba(227, 149, 78, .5);
-  }
-}
+/* What only Vidhi's page has; its colours, fonts and menu are house.css.
+   Each kind of step has a colour of its own on the canvas. */
+:root { --k-call: #3b5aa6; --k-ask: #7a3fa0; --k-read: #2e7d32; --k-check: #8a5a00;
+  --k-person: #b81d6b; --k-wait: #666b87; --k-notify: #b04c08; --k-repeat: #8f3b2a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --k-call: #8fa8f0; --k-ask: #c39aec; --k-read: #5ecb8a; --k-check: #e3b04b;
+  --k-person: #f27fb2; --k-wait: #a3a9c6; --k-notify: #ffa64d; --k-repeat: #e59a85; } }
 :root[data-theme="dark"] {
-  color-scheme: dark;
-  --paper: #13120f; --sheet: #1a1915; --sunk: #23211c; --line: #34312a;
-  --ink: #ece8e1; --ink-2: #b8b1a5; --ink-3: #8f887c;
-  --accent: #e3954e; --accent-ink: #1a1007; --accent-soft: rgba(227, 149, 78, .16);
-  --ok: #5cc28c; --needs: #d48bbd; --bad: #f07b6f; --quiet: #8f8e85;
-  --k-call: #5fa8c9; --k-ask: #a98ee0; --k-read: #5cc28c; --k-check: #d9a93a;
-  --k-person: #d48bbd; --k-wait: #a49e94; --k-notify: #7aa7f0; --k-repeat: #e08a6c;
-  --focus: rgba(227, 149, 78, .5);
-}
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 var(--sans); }
-.wrap { max-width: var(--measure); margin: 0 auto; padding: 28px 16px 64px; }
-button, input, select, textarea { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
-code, .mono { font-family: var(--mono); font-size: 13px; }
-.hidden { display: none !important; }
-header { display: flex; align-items: flex-end; gap: 18px; flex-wrap: wrap; margin-bottom: 22px; }
-.mark { font-family: var(--deva); font-size: 52px; line-height: .9; font-weight: 600; }
-.mark .logo { width: .9em; height: .9em; border-radius: 22%; vertical-align: -.06em; margin-right: .22em; }
-.mark small { display: block; font: 14px/1.4 var(--sans); color: var(--ink-3); margin-top: 10px; }
-.state-line { margin-left: auto; text-align: right; color: var(--ink-2); font-size: 14px; }
-.state-line b { color: var(--ink); font-weight: 600; }
-h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3);
-     margin: 30px 0 10px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
-h2 .grow { flex: 1; }
-.card { background: var(--sheet); border: 1px solid var(--line); border-radius: 10px;
-        padding: 14px 16px; margin-bottom: 10px; }
-.card.ask { border-color: var(--accent); background: var(--accent-soft); }
-.row { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
-.title { font-weight: 600; }
-.muted { color: var(--ink-3); font-size: 13px; }
-.small { font-size: 13px; color: var(--ink-2); }
-.pill { font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line);
-        color: var(--ink-2); white-space: nowrap; }
-.pill.done { color: var(--ok); border-color: var(--ok); }
-.pill.failed, .pill.stopped { color: var(--bad); border-color: var(--bad); }
-.pill.waiting, .pill.queued, .pill.running { color: var(--accent); border-color: var(--accent); }
-.pill.skipped, .pill.pending { color: var(--quiet); }
-button { border: 1px solid var(--line); background: var(--sheet); border-radius: 7px;
-         padding: 5px 12px; cursor: pointer; }
-button:hover { border-color: var(--ink-3); }
-button.main { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-button.link { border: none; background: none; padding: 0; color: var(--accent); cursor: pointer;
-              text-decoration: underline; text-underline-offset: 2px; }
-button.danger { color: var(--bad); }
-.buttons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-ul.touches { margin: 8px 0 0; padding-left: 18px; color: var(--ink-2); font-size: 13px; }
-details > summary { cursor: pointer; color: var(--ink-2); font-size: 13px; margin-top: 8px; }
-details.card > summary { margin-top: 0; font-size: 15px; color: var(--ink); }
-summary .row { display: inline-flex; vertical-align: baseline; }
-.steps { margin-top: 8px; border-left: 2px solid var(--line); padding-left: 12px; }
-.step { margin: 6px 0; font-size: 14px; }
-.step pre { white-space: pre-wrap; word-break: break-word; background: var(--sunk); padding: 8px;
-            border-radius: 6px; margin: 4px 0 0; font: 12px/1.45 var(--mono); max-height: 220px;
-            overflow: auto; }
-label.f { display: block; font-size: 13px; color: var(--ink-2); margin: 8px 0 3px; }
-input[type=text], input[type=number], select, textarea {
-  width: 100%; background: var(--paper); border: 1px solid var(--line); border-radius: 6px;
-  padding: 6px 8px; }
-textarea { font: 13px/1.45 var(--mono); min-height: 70px; resize: vertical; }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
-.note { padding: 10px 14px; border-radius: 8px; background: var(--sunk); color: var(--ink-2);
-        font-size: 14px; }
-.err { color: var(--bad); }
-.okc { color: var(--ok); }
+  --k-call: #8fa8f0; --k-ask: #c39aec; --k-read: #5ecb8a; --k-check: #e3b04b;
+  --k-person: #f27fb2; --k-wait: #a3a9c6; --k-notify: #ffa64d; --k-repeat: #e59a85; }
+body:not([data-view="routines"]) #view-routines, body:not([data-view="runs"]) #view-runs,
+body:not([data-view="more"]) #view-more { display: none; }
+code { background: var(--sunk); padding: 2px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--sheet); border-radius: 8px;
+  padding: 12px; margin: 6px 0 0; font: 14.5px/1.5 var(--sans); max-height: 360px; overflow-y: auto; }
+.empty { color: var(--ink-3); }
+.err { color: var(--clay); font-weight: 600; }
+.okc { color: var(--ok); font-weight: 600; }
+.small { font-size: 15px; color: var(--ink-2); }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.grow { flex: 1; }
+.buttons { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 16px; }
+.bar .btn { margin-left: auto; }
+.bar p { flex: 0 1 70ch; margin: 0; color: var(--ink-2); }
 
-/* -- the canvas -- */
-#editor { position: fixed; inset: 0; background: var(--paper); z-index: 10; display: flex;
-          flex-direction: column; }
-.ebar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 10px 14px;
-        border-bottom: 1px solid var(--line); background: var(--sheet); }
-.ebar .name { font-weight: 600; margin-right: 6px; }
-.ebar .grow { flex: 1; }
-.add button { font-size: 13px; padding: 3px 9px; }
-.ebody { flex: 1; display: grid; grid-template-columns: 1fr 340px; min-height: 0; }
-.board { position: relative; overflow: auto; background:
-         radial-gradient(var(--line) 1px, transparent 1px) 0 0 / 22px 22px; }
+/* -- a question that waits: over every view ---------------------------------- */
+#asks-box { background: var(--haldi-soft); border-radius: 12px; padding: 18px 20px; margin: 0 0 26px; }
+#asks-box h2 { margin-bottom: 4px; }
+.ask + .ask { border-top: 1px solid var(--haldi); margin-top: 16px; }
+.ask { padding-top: 10px; }
+.ask .text { font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
+.ask .meta { color: var(--ink-2); }
+.ask input { flex: 1 1 200px; max-width: 460px; }
+
+/* -- a routine: what it does, and its steps hanging from the line in the
+   order they run, each coloured by its last run. Steps that run together
+   hang together. ------------------------------------------------------------- */
+.item { border-top: 2px solid var(--line); padding: 16px 0 10px; display: grid; gap: 4px 30px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); align-items: start; }
+.item:last-child { border-bottom: 2px solid var(--line); }
+.item > * { min-width: 0; overflow-wrap: anywhere; }
+.item .name { font: 700 23px/1.2 var(--title); font-variant-numeric: lining-nums; }
+.item p { margin: 3px 0 0; }
+.item .about { color: var(--ink-2); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.item .starts { margin-top: 6px; }
+.item.paused .name, .item.paused .st { color: var(--ink-3); }
+.item .wide { grid-column: 1 / -1; }
+.item .alarm { padding: 8px 14px; border-radius: 8px; background: var(--haldi-soft); }
+.item .alarm.bad { background: var(--clay-soft); color: var(--clay); }
+.item .ops { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; margin-left: -8px; }
+.hang { margin-top: -16px; }
+.steps { display: flex; gap: 0 12px; overflow: auto hidden; scrollbar-width: thin; }
+.wave { flex: 0 1 150px; min-width: 84px; }
+.hooks { display: flex; gap: 4px; height: 40px; }
+.tick { flex: none; width: 8px; height: 20px; border-radius: 0 0 4px 4px; background: none;
+  box-shadow: inset 0 0 0 1.5px var(--ink-3); }
+.tick.done { height: 30px; background: var(--ok); box-shadow: none; }
+.tick.failed { height: 38px; background: var(--clay); box-shadow: none; }
+.tick.skipped { height: 13px; background: var(--ink-3); opacity: .7; box-shadow: none; }
+.tick.waiting { height: 34px; background: var(--haldi); box-shadow: inset 0 0 0 1.5px var(--accent-ink); }
+.tick.running { height: 30px; background: var(--accent); box-shadow: none; }
+.st { display: block; font-size: 14.5px; line-height: 1.3; margin-bottom: 5px; }
+.st.skipped { color: var(--ink-3); } .st.failed { color: var(--clay); font-weight: 600; }
+.st:is(.waiting, .running) { color: var(--accent-ink); font-weight: 600; }
+.last { margin-top: 4px; }
+.last button { border: 0; background: none; padding: 0; cursor: pointer; text-align: left; color: var(--ink-2); }
+.last button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.out { font-weight: 600; color: var(--ink-2); }
+.out.done { color: var(--ok); } .out.failed { color: var(--clay); }
+.out:is(.waiting, .running, .queued) { color: var(--accent-ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 16px 0 0; padding: 0; list-style: none; }
+.legend li { display: flex; gap: 8px; }
+.legend .tick { max-height: 22px; }
+
+/* -- changing one, or filling one in ------------------------------------------ */
+.sheet { padding: 20px; border-radius: 12px; background: var(--sunk); margin: 8px 0 10px; }
+.sheet h3 { font: 700 21px/1.2 var(--title); margin: 26px 0 4px; }
+.sheet h3:first-child { margin-top: 0; }
+.sheet .btn.danger { margin-left: auto; }
+.sheet > .buttons:last-child { margin-top: 24px; }
+label.f { display: block; font-size: 15px; font-weight: 600; margin: 12px 0 0; }
+label.f.tick-box { display: flex; gap: 8px; align-items: center; min-height: 40px; }
+:is(.sheet, .ask, #side) :is(input:not([type=checkbox]), select, textarea) { font-weight: 400; width: 100%;
+  min-height: 42px; margin-top: 4px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--sheet); }
+input[type=checkbox] { accent-color: var(--accent-ink); width: 18px; height: 18px; flex: none; }
+#side textarea:not([type]) { min-height: 130px; resize: vertical; line-height: 1.45; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; align-items: end; }
+.add-start { display: grid; gap: 0 12px; align-items: end; }
+.add-start.at-time { grid-template-columns: minmax(0, 1fr) auto; }
+.add-start.at-line { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto; }
+ul.touches { margin: 6px 0 0; padding-left: 18px; color: var(--ink-2); overflow-wrap: anywhere; }
+ul.starters { list-style: none; padding: 0; margin: 4px 0 8px; }
+ul.starters li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+ul.starters .btn { float: right; }
+
+/* -- runs, each opening on its steps -------------------------------------------- */
+.runs { list-style: none; margin: 0; padding: 0; }
+.runs > li { border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.runs > li:last-child { border-bottom: 1px solid var(--line); }
+.runs summary { cursor: pointer; list-style: none; padding: 12px 0; display: grid;
+  grid-template-columns: 11em 7.5em minmax(0, 1fr); gap: 2px 14px; }
+.runs summary::-webkit-details-marker { display: none; }
+.runs summary:hover .what { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
+.runs .when { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.runs .what { font-weight: 600; }
+.runs .more { grid-column: 3; color: var(--ink-2); }
+.inside { margin: 0 0 16px; padding: 4px 20px 16px; background: var(--sunk); border-radius: 10px; }
+.inside .step { display: grid; grid-template-columns: 8px 6em minmax(0, 1fr); gap: 0 12px; border-top: 2px solid var(--line); min-height: 48px; padding-bottom: 12px; }
+.inside .step:first-child { border-top: 0; }
+.inside .step > :not(.tick) { padding-top: 10px; }
+
+.more-head { margin: 0 0 12px; } .more-head + p { margin: -6px 0 14px; color: var(--ink-2); max-width: 74ch; }
+#templates { margin-bottom: 40px; }
+.item.get { grid-template-columns: minmax(0, 1fr) auto; padding-bottom: 16px; }
+.item.get .ops { grid-column: auto; gap: 8px; margin: 0; }
+.item.get .about { -webkit-line-clamp: 4; max-width: 74ch; }
+
+/* -- the canvas: each step hangs from a bar in its kind's colour ------------------ */
+#editor { position: fixed; inset: 0; background: var(--paper); z-index: 30; display: flex; flex-direction: column; }
+.ebar { display: flex; gap: 8px 10px; align-items: center; flex-wrap: wrap; padding: 10px 20px; border-bottom: 2px solid var(--line); }
+.ebar .name { font: 700 27px/1.1 var(--title); font-variant-numeric: lining-nums; margin-right: 6px; }
+#e-mode { display: none; padding: 3px 12px; border-radius: 8px; background: var(--haldi-soft); }
+#editor.reading #e-mode { display: inline-block; }
+#editor.reading .edit-only { display: none !important; }
+.add { display: flex; gap: 6px 18px; align-items: center; overflow-x: auto; scrollbar-width: none;
+  padding: 0 20px; border-bottom: 1px solid var(--line); flex: none; }
+.add span { color: var(--ink-3); flex: none; }
+.add button { flex: none; min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; font-weight: 600;
+  border-bottom: 4px solid transparent; }
+.add button::before { content: ""; display: inline-block; width: 8px; height: 15px; margin-right: 7px; border-radius: 0 0 4px 4px;
+  background: var(--k); vertical-align: -.1em; }
+.add button:hover { border-bottom-color: var(--k); }
+.ebody { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 380px; min-height: 0; }
+.board { position: relative; overflow: auto; background: radial-gradient(var(--line) 1px, transparent 1.2px) 0 0 / 22px 22px; }
 .board svg { display: block; touch-action: none; }
-.side { border-left: 1px solid var(--line); overflow: auto; padding: 12px 14px; background: var(--sheet); }
-.verdict { padding: 8px 14px; border-top: 1px solid var(--line); background: var(--sheet);
-           font-size: 13px; max-height: 26vh; overflow: auto; }
-.node rect.box { fill: var(--sheet); stroke: var(--line); stroke-width: 1.5; }
-.node.sel rect.box { stroke: var(--accent); stroke-width: 2.5; }
-.node rect.band { stroke: none; }
-.node text { font: 13px var(--sans); fill: var(--ink); pointer-events: none; }
-.node text.k { font-size: 11px; fill: var(--ink-3); letter-spacing: .04em; }
-.node text.sub { font-size: 11px; fill: var(--ink-2); }
-.node text.got { font-size: 11px; fill: var(--ink-2); }
-.node text.got.ok { fill: var(--ok); } .node text.got.bad { fill: var(--bad); }
-.node text.got.quiet { fill: var(--quiet); } .node text.got.tried { fill: var(--accent); }
-.words { font-size: 12px; color: var(--ink-2); margin-top: 3px; }
-.tried { margin-top: 8px; padding: 8px 10px; border-radius: 7px; background: var(--sunk); font-size: 13px; }
-.tried pre { white-space: pre-wrap; word-break: break-word; margin: 4px 0 0; font: 12px/1.45 var(--mono);
-             max-height: 180px; overflow: auto; }
-ul.starters { list-style: none; padding: 0; margin: 6px 0; }
-ul.starters li { padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
-.node circle.port { fill: var(--sheet); stroke: var(--ink-3); stroke-width: 1.5; cursor: crosshair; }
-.node circle.port:hover { stroke: var(--accent); fill: var(--accent-soft); }
+#side { border-left: 1px solid var(--line); overflow: auto; padding: 16px 20px 24px; background: var(--sunk); }
+#side h3 { font: 700 23px/1.2 var(--title); }
+#side .mono { font: 14px/1.45 var(--mono); }
+.verdict { padding: 10px 20px; border-top: 2px solid var(--line); max-height: 30vh; overflow: auto; }
+.verdict summary { cursor: pointer; color: var(--accent-ink); font-weight: 600; }
+#e-said { margin: 0; border-radius: 0; padding: 10px 20px; white-space: pre-line; }
 .node { cursor: grab; }
+.node rect.box { fill: var(--sheet); stroke: var(--line); stroke-width: 1.5; }
+.node.sel rect.box { stroke: var(--accent-ink); stroke-width: 2.5; }
+.node text { font: 600 14px var(--sans); fill: var(--ink); pointer-events: none; }
+.node text:is(.k, .sub, .got) { font: 12.5px var(--sans); fill: var(--ink-2); }
+.node text.got { font-weight: 600; }
+.node text.got.ok { fill: var(--ok); } .node text.got.bad { fill: var(--clay); }
+.node text.got.quiet { fill: var(--ink-3); } .node text.got.tried { fill: var(--accent-ink); }
+.node circle.port { fill: var(--sheet); stroke: var(--ink-3); stroke-width: 1.5; cursor: crosshair; }
+.node circle.port:hover { stroke: var(--accent-ink); fill: var(--accent); }
 path.edge { fill: none; stroke: var(--ink-3); stroke-width: 1.6; }
 path.edge.after { stroke-dasharray: 2 4; }
 path.edge.loop { stroke: var(--k-repeat); stroke-dasharray: 6 3; }
-path.edge.gate { stroke: var(--accent); stroke-dasharray: 7 5; }
+path.edge.gate { stroke: var(--accent-ink); stroke-dasharray: 7 5; }
 path.edge.hit { stroke: transparent; stroke-width: 12; cursor: pointer; }
-text.elabel { font: 11px var(--sans); fill: var(--accent); }
-path.drag { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 4 4; }
-#editor.reading .edit-only { display: none !important; }
-#e-mode { display: none; }
-#editor.reading #e-mode { display: inline-block; }
-.closer { border: 1px solid var(--bad); border-radius: 8px; padding: 8px 12px; margin: 10px 0;
-          color: var(--bad); font-size: 13px; }
-.closer.calm { border-color: var(--ok); color: var(--ok); }
+text.elabel { font: 600 12.5px var(--sans); fill: var(--accent-ink); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; }
+path.drag { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 4 4; }
+.words { max-height: 9em; overflow-y: auto; font-size: 14.5px; font-weight: 400; color: var(--ink-2); margin-top: 3px; }
+.tried { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: var(--sheet); }
+.tried pre { padding: 0; max-height: 200px; }
+.closer { border-radius: 8px; padding: 10px 14px; margin: 12px 0; background: var(--clay-soft); color: var(--clay); }
+.closer.calm { background: none; border: 1px solid var(--ok); color: var(--ok); }
 .closer ul { margin: 6px 0 0; padding-left: 18px; }
+
 @media (max-width: 760px) {
-  .ebody { grid-template-columns: 1fr; grid-template-rows: 55vh auto; }
-  .side { border-left: none; border-top: 1px solid var(--line); }
-  .state-line { text-align: left; margin-left: 0; }
+  .item, .item.get { grid-template-columns: minmax(0, 1fr); }
+  .item .hang { display: contents; }
+  .item .steps { order: -1; margin-top: -16px; position: relative; }
+  .item .ops, .item.get .ops { grid-column: 1; }
+  .item.get .ops { margin-top: 8px; }
+  .bar .btn { margin-left: 0; }
+  .btn.link { min-height: 44px; }
+  /* a phone has room for the marks, not for every step's name */
+  .steps { gap: 0 12px; } .wave { flex: none; min-width: 0; }
+  .st { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .grid2 { grid-template-columns: 1fr; }
+  .add-start.at-line { grid-template-columns: 1fr 1fr; }
+  .add-start.at-line > :first-child { grid-column: 1 / -1; }
+  .add-start .btn { margin-top: 10px; }
+  .sheet, #asks-box { padding: 16px 14px; }
+  .runs summary { grid-template-columns: auto minmax(0, 1fr); }
+  .runs summary .what, .runs summary .more { grid-column: 1 / -1; }
+  .inside { padding: 2px 12px 12px; }
+  .inside .step { grid-template-columns: 8px minmax(0, 1fr); }
+  .inside .step > div { grid-column: 2; padding-top: 0 !important; }
+  .ebar, .add, .verdict { padding-left: 14px; padding-right: 14px; }
+  .ebody { grid-template-columns: 1fr; grid-template-rows: 34vh minmax(0, 1fr); }
+  .verdict { max-height: 17vh; }
+  #side { border-left: 0; border-top: 2px solid var(--line); }
 }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="mark" lang="hi"><img class="logo" src="favicon.svg" alt="">विधि<small lang="en">Vidhi: routines you draw once, which a schedule, a watch,
-      a button or a chat can start</small></div>
-    <div class="state-line" id="state-line">…</div>
+<div class="app">
+<nav class="rail" id="rail" aria-label="The house" data-here="vidhi" hidden></nav>
+<main class="pane"><div class="view">
+  <span class="word" lang="hi" aria-hidden="true">विधि</span>
+  <header class="section-head">
+    <h1>Routines</h1>
+    <p class="lede" id="state-line">…</p>
   </header>
+
   <p class="note hidden" id="no-token">This page needs the link <code>vidhi serve</code>
     printed when it started (the part after <code>#token=</code>). Open that link once and
     this browser remembers it.</p>
+  <p class="note hidden" id="said" role="status"></p>
 
-  <section id="asks-box" class="hidden">
+  <section id="asks-box" class="hidden" aria-label="Waiting for you">
     <h2>Waiting for you</h2>
     <div id="asks"></div>
   </section>
 
-  <h2>Routines <span class="grow"></span><button id="new-routine">New routine</button></h2>
-  <div id="routines"><p class="muted">…</p></div>
+  <div class="tabs" role="tablist" aria-label="What to see">
+    <button type="button" role="tab" data-view="routines">Routines</button>
+    <button type="button" role="tab" data-view="runs">Runs</button>
+    <button type="button" role="tab" data-view="more">Get more</button>
+  </div>
 
-  <h2>Runs</h2>
-  <div id="runs"><p class="muted">…</p></div>
+  <section id="view-routines" aria-label="Routines">
+  <div class="bar"><p>A few steps you draw once. They run in the order they hang,
+      and steps that hang together run together.</p>
+    <button class="btn main" type="button" id="new-routine">New routine</button></div>
+  <div id="all-routines"><p class="empty">Loading…</p></div>
+  <ul class="legend meta hidden" id="legend" aria-label="What the marks mean">
+    <li><span class="tick done"></span>Done last time</li>
+    <li><span class="tick skipped"></span>Skipped</li>
+    <li><span class="tick waiting"></span>Waiting</li>
+    <li><span class="tick failed"></span>Failed</li>
+    <li><span class="tick"></span>Not run</li></ul>
+  </section>
 
-  <h2>Ready to install</h2>
-  <div id="templates"><p class="muted">…</p></div>
+  <section id="view-runs" aria-label="Runs">
+  <div class="bar"><p id="runs-of"></p>
+    <button class="btn hidden" type="button" id="runs-all">Show every routine</button></div>
+  <ul class="runs" id="all-runs"></ul>
+  </section>
 
-  <h2>Marketplace</h2>
-  <div id="market"><p class="muted">…</p></div>
+  <section id="view-more" aria-label="Get more">
+  <h2 class="more-head">Ready to install</h2>
+  <p>Somebody already drew these. Fill in the blanks and one is yours; installing runs nothing.</p>
+  <div id="templates"><p class="empty">Loading…</p></div>
+  <h2 class="more-head">Marketplace</h2>
+  <div id="market"><p class="empty">Loading…</p></div>
+  </section>
+</div></main>
 </div>
 
 <div id="editor" class="hidden" role="dialog" aria-label="Draw a routine">
   <div class="ebar">
     <span class="name" id="e-name">…</span>
-    <span class="pill waiting" id="e-mode">reading only: not installed, nothing runs</span>
-    <span class="add edit-only" id="e-add"></span>
+    <span id="e-mode">Only to read: not installed, nothing runs</span>
     <span class="grow"></span>
-    <button id="e-arrange" title="Lay the steps out by when they run">Arrange</button>
-    <button id="e-toml">TOML</button>
-    <button id="e-template" class="edit-only" title="Keep a copy as one of this computer's templates">Save as template</button>
-    <button id="e-save" class="main edit-only">Save</button>
-    <button id="e-close">Close</button>
+    <button class="btn link" id="e-arrange" title="Lay the steps out by when they run">Arrange</button>
+    <button class="btn link" id="e-toml" title="The routine as the file it is kept in">TOML</button>
+    <button class="btn link edit-only" id="e-template" title="Keep a copy as one of this computer's templates">Save as template</button>
+    <button class="btn" id="e-close">Close</button>
+    <button class="btn main edit-only" id="e-save">Save</button>
   </div>
+  <div class="add edit-only" id="e-add" role="toolbar" aria-label="Add a step"></div>
   <div class="ebody">
     <div class="board" id="board"><svg id="svg" width="1400" height="900"></svg></div>
-    <div class="side" id="side"></div>
+    <div id="side"></div>
   </div>
+  <p class="note hidden" id="e-said" role="status"></p>
   <div class="verdict" id="verdict">…</div>
 </div>
 
+<script src="house.js"></script>
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
@@ -232,12 +302,17 @@ async function api(method, path, body) {
   if (!res.ok) throw new Error(data.detail || res.statusText);
   return data;
 }
+const clock = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" });
+const dayName = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "short" });
 function when(iso) {
   if (!iso) return "";
-  const d = new Date(iso);
-  return d.toLocaleString(undefined, { weekday: "short", hour: "2-digit", minute: "2-digit",
-                                       month: "short", day: "numeric" });
+  const d = new Date(iso), that = new Date(iso), today = new Date();
+  that.setHours(0, 0, 0, 0); today.setHours(0, 0, 0, 0);
+  const diff = Math.round((that - today) / 86400000);
+  return `${diff === 0 ? "today" : diff === 1 ? "tomorrow" : diff === -1 ? "yesterday" : dayName.format(d)} ${clock.format(d)}`;
 }
+const cap = (s) => s ? s[0].toUpperCase() + s.slice(1) : "";
+const plural = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
 const KINDS = { call: "Call a tool", ask: "Ask the model", read: "Read a reading",
                 check: "Check a value", person: "Ask me", wait: "Wait", notify: "Tell me",
                 repeat: "Repeat" };
@@ -252,19 +327,43 @@ function gateOf(onlyIf) {
   return { step: w[0], label: "if yes" };
 }
 
+// -- the views: one shown, kept in the address so a reload stays put -----------------
+const VIEWS = ["routines", "runs", "more"];
+function show(view) {
+  document.body.dataset.view = view;
+  document.querySelectorAll(".tabs button").forEach((b) =>
+    b.setAttribute("aria-selected", String(b.dataset.view === view)));
+  history.replaceState(null, "", "#" + view);
+  document.querySelector(".pane").scrollTop = 0;
+}
+document.querySelector(".tabs").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (b) { hush(); show(b.dataset.view); } });
+show(VIEWS.find((v) => location.hash === "#" + v) || "routines");
+
+// What happened, said on the page: over the lists, or in the editor when it is open.
+function say(text, bad = false) {
+  const at = $("editor").classList.contains("hidden") ? $("said") : $("e-said");
+  at.textContent = text;
+  at.classList.toggle("bad", bad);
+  at.classList.remove("hidden");
+  if (at === $("said")) at.scrollIntoView({ block: "center" });
+}
+const fail = (err) => say(String(err.message || err), true);
+function hush() { $("said").classList.add("hidden"); $("e-said").classList.add("hidden"); }
+
 // -- lists -----------------------------------------------------------------------------
 const opened = new Set();
-function keepOpen(el, key) {
-  if (opened.has(key)) el.open = true;
-  el.addEventListener("toggle", () => el.open ? opened.add(key) : opened.delete(key));
-}
 
 async function loadStatus() {
   const s = await api("GET", "/status");
-  const n = Object.values(s.routines || {}).reduce((a, b) => a + b, 0);
-  $("state-line").innerHTML = `<b>${n}</b> routine${n === 1 ? "" : "s"} · running
-    <b>${s.runs.running}</b> · waiting <b>${s.runs.waiting}</b>` +
-    (s.dvara ? "<br>tells you through Dvara" : "<br>no Dvara: messages stay on the run");
+  const n = Object.values(s.routines || {}).reduce((a, b) => a + b, 0), paused = (s.routines || {}).paused;
+  const said = [n ? `${plural(n, "routine")}${paused ? `, ${paused} paused` : ""}.` : "No routines yet."];
+  if (s.runs.running) said.push(`${s.runs.running} running now.`);
+  if (s.questions) said.push(s.questions === 1 ? "One is waiting for your answer."
+                                               : `${s.questions} are waiting for your answer.`);
+  said.push(s.dvara ? "What they tell you goes to your chat, through Dvara."
+                    : "No Dvara is set, so what they tell you stays on the run.");
+  $("state-line").textContent = said.join(" ");
 }
 
 // The questions are drawn again only when they change: the page looks every
@@ -293,15 +392,15 @@ async function loadAsks() {
   $("asks").innerHTML = "";
   for (const q of asks) {
     const card = document.createElement("div");
-    card.className = "card ask";
-    const silence = q.kind === "choice" ? "is no choice" : q.kind === "words" ? "is no answer" : "is no";
+    card.className = "ask";
+    const silence = q.kind === "choice" ? "counts as no choice" : q.kind === "words" ? "counts as no answer" : "counts as no";
     const buttons = q.kind === "choice"
-      ? q.choices.map((c, n) => `<button class="${n ? "" : "main"}" data-a="${esc(c)}">${esc(c)}</button>`).join("")
+      ? q.choices.map((c, n) => `<button class="btn ${n ? "" : "main"}" data-a="${esc(c)}">${esc(c)}</button>`).join("")
       : q.kind === "words"
-        ? `<input type="text" maxlength="300" placeholder="${esc(wants(q.expects))}" class="grow" data-words="1" data-code="${esc(q.code)}"><button class="main" data-send="1">Send</button>`
-        : `<button class="main" data-a="yes">Yes</button><button data-a="no">No</button>`;
-    card.innerHTML = `<div class="title">${esc(q.text)}</div>
-      <div class="muted">${esc(q.owner)} · no answer by ${esc(when(q.until))} ${silence} · ${esc(q.code)}</div>
+        ? `<input type="text" maxlength="300" placeholder="${esc(wants(q.expects))}" aria-label="Your answer" data-words="1" data-code="${esc(q.code)}"><button class="btn main" data-send="1">Send</button>`
+        : `<button class="btn main" data-a="yes">Yes</button><button class="btn" data-a="no">No</button>`;
+    card.innerHTML = `<div class="text">${esc(q.text)}</div>
+      <div class="meta">${q.owner === "local" ? "" : `For ${esc(q.owner)}. `}Silence ${silence} after ${esc(when(q.until))}. Code ${esc(q.code)}.</div>
       <div class="buttons">${buttons}</div>`;
     const words = card.querySelector("[data-words]");
     if (words) {
@@ -311,10 +410,10 @@ async function loadAsks() {
     card.querySelectorAll("button").forEach((b) => b.onclick = async () => {
       const answer = b.dataset.send ? words.value.trim() : b.dataset.a;
       if (!answer) return;
+      hush();
       b.disabled = true;
-      try { await api("POST", `/questions/${q.code}`, { answer }); }
-      catch (e) { alert(e.message); b.disabled = false; }
-      asksShown = null;
+      try { await api("POST", `/questions/${q.code}`, { answer }); asksShown = null; }
+      catch (e) { fail(e); b.disabled = false; }
       refresh();
     });
     $("asks").appendChild(card);
@@ -358,7 +457,7 @@ function newReadingPicked(sel) {
 
 function readingWords(r) {
   return `${r.name}: ${r.value !== "" ? r.value : "no value yet"}${r.age ? ", " + r.age : ""}`
-    + `${r.thing ? " (" + r.thing + ")" : ""}${r.state && r.state !== "active" ? " · " + r.state : ""}`;
+    + `${r.thing ? " (" + r.thing + ")" : ""}${r.state && r.state !== "active" ? ", " + r.state : ""}`;
 }
 function readingSelect(el, current, list, blank = "pick one of your readings") {
   const known = list.some((r) => r.name === current);
@@ -376,14 +475,14 @@ function inputsForm(specs, values, who = "local", steps = null) {
     const v = values && spec.name in values ? values[spec.name] : (spec.default ?? "");
     const wrap = document.createElement("div");
     if (spec.kind === "indriya") {
-      wrap.innerHTML = `<label class="f">${esc(spec.label || spec.name)}</label>
-        <select data-name="${esc(spec.name)}"><option value="${esc(v)}">${esc(v || "…")}</option></select>`;
+      wrap.innerHTML = `<label class="f"><span>${esc(spec.label || spec.name)}</span>
+        <select data-name="${esc(spec.name)}"><option value="${esc(v)}">${esc(v || "…")}</option></select></label>`;
       const sel = wrap.querySelector("select");
       readingsFor(who).then((list) => { readingSelect(sel, String(v), list); box.units(); });
       sel.addEventListener("change", () => { newReadingPicked(sel); box.units(); });
     } else if (spec.kind === "account") {
-      wrap.innerHTML = `<label class="f">${esc(spec.label || spec.name)}</label>
-        <input type="text" data-name="${esc(spec.name)}" value="${esc(v)}">`;
+      wrap.innerHTML = `<label class="f"><span>${esc(spec.label || spec.name)}</span>
+        <input type="text" data-name="${esc(spec.name)}" value="${esc(v)}"></label>`;
       accountsFor(who, spec.service).then((list) => {
         if (!list.length) return;     // someone else's Setu, or none here: typed
         const sel = document.createElement("select");
@@ -394,8 +493,8 @@ function inputsForm(specs, values, who = "local", steps = null) {
         wrap.querySelector("input").replaceWith(sel);
       });
     } else {
-      wrap.innerHTML = `<label class="f">${esc(spec.label || spec.name)}</label>
-        <input type="${spec.kind === "number" ? "number" : "text"}" step="any" data-name="${esc(spec.name)}" value="${esc(v)}">`;
+      wrap.innerHTML = `<label class="f"><span>${esc(spec.label || spec.name)}</span>
+        <input type="${spec.kind === "number" ? "number" : "text"}" step="any" data-name="${esc(spec.name)}" value="${esc(v)}"></label>`;
     }
     box.appendChild(wrap);
   }
@@ -409,7 +508,7 @@ function inputsForm(specs, values, who = "local", steps = null) {
     for (const spec of specs || []) {
       if (spec.kind !== "number") continue;
       const unit = unitFor(steps, spec.name, now, list, specs);
-      const label = box.querySelector(`[data-name="${CSS.escape(spec.name)}"]`)?.parentElement.querySelector("label");
+      const label = box.querySelector(`[data-name="${CSS.escape(spec.name)}"]`)?.closest("label").querySelector("span");
       if (label) label.textContent = (spec.label || spec.name) + (unit ? ` (${unit})` : "");
     }
   };
@@ -457,37 +556,35 @@ function guessWatch(r, values) {
   return { reading: "", test: "below", n: "" };
 }
 async function drawStarts(box, r, form) {
-  box.innerHTML = `<p class="muted">Asking Samay and Prahari…</p>`;
+  box.innerHTML = `<p class="meta">Asking Samay and Prahari…</p>`;
   const path = `/routines/${encodeURIComponent(r.owner)}/${encodeURIComponent(r.name)}/starts`;
   let list;
   try { list = await api("GET", path); }
-  catch (e) { box.innerHTML = `<p class="err small">${esc(e.message)}</p>`; return; }
+  catch (e) { box.innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
   const guess = guessWatch(r, form.read());
   box.innerHTML = (list.length
-      ? `<ul class="starters">${list.map((x, i) => `<li><b>${esc(x.words)}</b>
-          <span class="pill ${x.state === "active" ? "done" : "skipped"}">${esc(x.state)}</span>
-          <button class="link danger" data-i="${i}">Remove</button>
+      ? `<ul class="starters">${list.map((x, i) => `<li><button class="btn link danger" data-i="${i}">Remove</button>
+          <b>${esc(x.words)}</b>${x.state === "active" ? "" : ` <span class="meta">${esc(x.state)}</span>`}
           <div class="small">${esc(x.sentence)}</div></li>`).join("")}</ul>`
       : `<p class="small">Nothing starts it by itself yet: it runs when you press Run now, or ask for it in a chat.</p>`)
-    + `<label class="f">At a time (a Samay schedule)</label>
-       <div class="row"><input type="text" class="at" placeholder="at 20:00, or at 07:30 on mon-fri" style="flex:1">
-         <button class="add-at">Add</button></div>
-       <label class="f">When a reading crosses a line (a Prahari watch: no model, decided on each reading)</label>
-       <div class="row"><select class="on" style="flex:2"><option>…</option></select>
-         <select class="test" style="flex:1"><option ${guess.test === "below" ? "selected" : ""}>below</option><option ${guess.test === "above" ? "selected" : ""}>above</option></select>
-         <input type="number" step="any" class="n" value="${esc(guess.n ?? "")}" style="flex:1">
-         <button class="add-on">Add</button></div>
-       <p class="muted">Each one also shows on Samay's or Prahari's page, where it can be changed or paused like any other.</p>`;
+    + `<div class="add-start at-time"><label class="f">At a time <input type="text" class="at" placeholder="at 20:00, or at 07:30 on mon-fri"></label>
+         <button class="btn add-at">Add</button></div>
+       <div class="add-start at-line"><label class="f">When a reading <select class="on"><option>…</option></select></label>
+         <label class="f">is <select class="test"><option ${guess.test === "below" ? "selected" : ""}>below</option><option ${guess.test === "above" ? "selected" : ""}>above</option></select></label>
+         <label class="f">this <input type="number" step="any" class="n" value="${esc(guess.n ?? "")}"></label>
+         <button class="btn add-on">Add</button></div>
+       <p class="meta">A time is a schedule in Samay, a reading a watch in Prahari. Both show on those pages too, where they can be changed or paused.</p>`;
   const on = box.querySelector(".on");
   readingsFor(r.owner).then((rs) => readingSelect(on, guess.reading, rs));
   on.addEventListener("change", () => newReadingPicked(on));
   const after = async (fn) => {
-    try { await fn(); } catch (e) { alert(e.message); return; }
-    drawStarts(box, r, form);
+    hush();
+    try { await fn(); } catch (e) { fail(e); return; }
+    drawStarts(box, r, form); loadStarts();
   };
   box.querySelectorAll("button[data-i]").forEach((b) => b.onclick = () => {
     const x = list[Number(b.dataset.i)];
-    if (confirm(`Remove ${x.words}? It stops starting ${r.name}.`))
+    if (confirm(`Remove ${x.words}? It stops starting ${r.title || r.name}.`))
       after(() => api("DELETE", `${path}/${x.by}/${encodeURIComponent(x.id)}`));
   });
   box.querySelector(".add-at").onclick = () => after(() => api("POST", path,
@@ -497,131 +594,254 @@ async function drawStarts(box, r, form) {
       test: `${box.querySelector(".test").value} ${box.querySelector(".n").value}`.trim() }));
 }
 
+const keyOf = (owner, name) => owner + "/" + name;
+let routines = [];          // as drawn
+const newest = {};          // the newest run of each, by keyOf
+const STATES = { pending: "not run", running: "running now", waiting: "waiting", done: "done",
+                 skipped: "skipped", failed: "failed" };
+const ENDS = { queued: "Starting", running: "Running now", waiting: "Waiting", done: "Done",
+               failed: "Failed", stopped: "Stopped" };
+
+// A routine's steps in the order they run, hanging from its line.
+function hangSteps(el, r) {
+  const run = newest[keyOf(r.owner, r.name)];
+  const got = Object.fromEntries((run ? run.steps : []).map((s) => [s.step_id, s]));
+  const titles = Object.fromEntries((r.steps || []).map((s) => [s.id, s.title || s.id]));
+  const state = (id) => got[id] ? got[id].state : "pending";
+  const tip = (id) => `${titles[id]}: ${STATES[state(id)]}`
+    + (got[id] && (got[id].why || got[id].detail) ? ` (${got[id].why || got[id].detail})` : "");
+  const html = `<div class="steps">${(r.waves || []).map((wave) => `<div class="wave">
+      <div class="hooks">${wave.map((id) => `<span class="tick ${state(id)}" title="${esc(tip(id))}"></span>`).join("")}</div>
+      ${wave.map((id) => `<span class="st ${state(id)}" title="${esc(tip(id))}">${esc(titles[id])}<span class="sr">, ${STATES[state(id)]}</span></span>`).join("")}</div>`).join("")}</div>
+    <div class="last">${run ? `<button type="button"><span class="out ${esc(run.state)}">${esc(ENDS[run.state] || run.state)}</span> ${esc(when(run.created_at))}</button>`
+      : `<span class="meta">Not run yet</span>`}</div>`;
+  if (el.shown === html) return;
+  el.shown = html;
+  el.innerHTML = html;
+  const last = el.querySelector(".last button");
+  if (last) last.onclick = () => { opened.add("r:" + run.id); showRuns(r); };
+}
+
 async function loadRoutines() {
   const list = await api("GET", "/routines");
-  const box = $("routines");
-  box.innerHTML = list.length ? "" : `<p class="muted">None yet. Install one below, or draw one with <b>New routine</b>.</p>`;
+  list.sort((a, b) => (b.owner === "local") - (a.owner === "local"));      // yours first
+  const box = $("all-routines");
+  routines = list;
+  $("legend").classList.toggle("hidden", !list.length);
+  box.innerHTML = list.length ? "" : `<p class="empty">None yet. <b>Get more</b> has some ready to install, or draw one with <b>New routine</b>.</p>`;
   for (const r of list) {
-    const card = document.createElement("div");
-    card.className = "card";
-    card.innerHTML = `<div class="row"><span class="title">${esc(r.title)}</span>
-        <code>${esc(r.name)}</code><span class="pill ${r.state === "active" ? "" : "waiting"}">${esc(r.state)}</span>
-        <span class="muted">${esc(r.owner)} · ${esc(r.cost)}${r.signed_by ? " · signed by " + esc(r.signed_by) : ""}</span></div>
-      ${r.broken ? `<p class="err">${esc(r.broken)}</p>` : ""}
-      ${r.taken_back ? `<p class="err">Review taken back by ${esc(r.taken_back.reviewer)} (version ${esc(r.taken_back.version)}): ${esc(r.taken_back.why || "no reason given")}. Paused; a mended copy is your own.</p>` : ""}
-      ${r.about ? `<p class="small">${esc(r.about)}</p>` : ""}
-      <details class="t"><summary>What it touches</summary><ul class="touches">${(r.touches || []).map((t) => `<li>${esc(t)}</li>`).join("")}</ul></details>
-      <details class="i"><summary>Inputs</summary><div class="inputs"></div>
-        <div class="buttons"><button class="save-in">Keep these</button></div></details>
-      <details class="st"><summary>What starts it</summary><div class="starts-box"></div></details>
-      <div class="buttons"><button class="main run">Run now</button><button class="edit">Draw</button>
-        <button class="toggle">${r.state === "active" ? "Pause" : "Resume"}</button>
-        <button class="danger rm">Remove</button></div>`;
-    keepOpen(card.querySelector("details.t"), "t:" + r.owner + r.name);
-    keepOpen(card.querySelector("details.i"), "i:" + r.owner + r.name);
+    const key = keyOf(r.owner, r.name), active = r.state === "active";
+    const card = document.createElement("article");
+    card.className = "item" + (active ? "" : " paused");
+    card.dataset.key = key;
+    card.innerHTML = `<div><div class="name">${esc(r.title)}</div>
+        ${r.about ? `<p class="about" title="${esc(r.about.trim())}">${esc(r.about)}</p>` : ""}
+        ${r.owner === "local" ? "" : `<p class="meta">For ${esc(r.owner)}</p>`}
+        <p class="meta starts"></p></div>
+      <div class="hang"></div>
+      ${r.broken ? `<p class="wide alarm bad">${esc(r.broken)}</p>` : ""}
+      ${r.taken_back ? `<p class="wide alarm bad">${esc(r.taken_back.reviewer)} took back their review of version ${esc(r.taken_back.version)}: ${esc(r.taken_back.why || "no reason given")}. It is paused; a mended copy is your own.</p>`
+        : active ? "" : `<p class="wide alarm">Paused. Nothing starts it until you press Resume.</p>`}
+      <div class="ops"><button class="btn link run">Run now</button><button class="btn link edit">Draw</button>
+        <button class="btn link toggle">${active ? "Pause" : "Resume"}</button>
+        <button class="btn link change" aria-expanded="false">Change</button>
+        <button class="btn link its">Its runs</button></div>
+      <div class="sheet wide hidden">
+        ${(r.inputs_spec || []).length ? `<h3>Its blanks</h3><div class="inputs"></div>
+        <div class="buttons"><button class="btn main save-in">Keep these</button>
+          <span class="meta">Run now uses what is in the boxes, kept or not.</span></div>` : ""}
+        <h3>What starts it</h3><div class="starts-box"></div>
+        <h3>What it touches</h3><ul class="touches">${(r.touches || []).map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+        <div class="buttons"><span class="meta">Called <code>${esc(r.name)}</code> in a chat. ${esc(cap(r.cost))}.${r.signed_by ? ` Signed by ${esc(r.signed_by)}.` : ""}</span>
+          <button class="btn danger rm">Remove</button></div></div>`;
     const form = inputsForm(r.inputs_spec, r.inputs, r.owner, r.steps);
-    card.querySelector(".inputs").appendChild(form);
-    const st = card.querySelector("details.st");
-    keepOpen(st, "s:" + r.owner + r.name);
-    const showStarts = () => drawStarts(st.querySelector(".starts-box"), r, form);
-    st.addEventListener("toggle", () => { if (st.open) showStarts(); });
-    if (st.open) showStarts();
+    if (card.querySelector(".inputs")) card.querySelector(".inputs").appendChild(form);
+    hangSteps(card.querySelector(".hang"), r);
+    const sheet = card.querySelector(".sheet"), change = card.querySelector(".change");
+    const open = (yes) => {
+      sheet.classList.toggle("hidden", !yes);
+      change.setAttribute("aria-expanded", String(yes));
+      change.textContent = yes ? "Done changing" : "Change";
+      if (yes) { opened.add("c:" + key); drawStarts(card.querySelector(".starts-box"), r, form); }
+      else opened.delete("c:" + key);
+    };
+    change.onclick = () => open(sheet.classList.contains("hidden"));
+    if (opened.has("c:" + key)) open(true);
     const path = `/routines/${encodeURIComponent(r.owner)}/${encodeURIComponent(r.name)}`;
-    card.querySelector(".save-in").onclick = () => act(() => api("POST", path + "/inputs", { inputs: form.read() }));
+    const keep = card.querySelector(".save-in");
+    if (keep) keep.onclick = () => act(() => api("POST", path + "/inputs", { inputs: form.read() }), `${r.title} keeps these.`);
     card.querySelector(".run").onclick = () => act(() => api("POST", path + "/run", { inputs: form.read() }));
     card.querySelector(".edit").onclick = () => openEditor(r);
-    card.querySelector(".toggle").onclick = () => act(() => api("POST", path + (r.state === "active" ? "/pause" : "/resume")));
-    card.querySelector(".rm").onclick = () => confirm(`Remove ${r.name}? Its runs stay listed.`) && act(() => api("DELETE", path));
+    card.querySelector(".toggle").onclick = () => act(() => api("POST", path + (active ? "/pause" : "/resume")));
+    card.querySelector(".its").onclick = () => showRuns(r);
+    card.querySelector(".rm").onclick = () => confirm(`Remove ${r.title}? Its runs stay listed.`) && act(() => api("DELETE", path));
     box.appendChild(card);
+  }
+  loadStarts();
+}
+
+// What starts each, said on its row: one ask of Samay and Prahari a person.
+// Asking can take a second or two, so the rows are drawn first.
+async function loadStarts() {
+  for (const owner of new Set(routines.map((r) => r.owner))) {
+    let all;
+    try { all = await api("GET", "/starts?owner=" + encodeURIComponent(owner)); } catch (_) { continue; }
+    for (const r of routines.filter((x) => x.owner === owner)) {
+      const el = document.querySelector(`#all-routines [data-key="${CSS.escape(keyOf(owner, r.name))}"] .starts`);
+      const on = (all[r.name] || []).filter((x) => x.state === "active").map((x) => x.words.replace(/^(Samay|Prahari): /, ""));
+      if (el) el.textContent = on.length ? `Starts by itself: ${on.join("; ")}` : "Starts when you ask";
+    }
   }
 }
 
+// -- runs: every routine's, or one's ------------------------------------------------------
+let runsOf = null, runsShown = null;
+function showRuns(r) {
+  runsOf = r || null;
+  runsShown = null;
+  show("runs");
+  loadRuns().catch(fail);
+}
+$("runs-all").onclick = () => showRuns(null);
+
+// who started it, in words
+function startedBy(by) {
+  const [who] = String(by || "").split(":");
+  return { page: "You pressed Run now", dvara: "Asked for in a chat", samay: "Its schedule started it",
+           prahari: "A watch started it", agent: "Your agent started it", cli: "Started at a terminal" }[who]
+    || (by ? "Started by " + by : "");
+}
 async function loadRuns() {
-  const runs = await api("GET", "/runs?limit=20");
-  const box = $("runs");
-  box.innerHTML = runs.length ? "" : `<p class="muted">No runs yet.</p>`;
+  const all = await api("GET", "/runs?limit=30");
+  for (const run of [...all].reverse()) newest[keyOf(run.owner, run.routine)] = run;
+  for (const r of routines) {
+    const key = keyOf(r.owner, r.name);
+    if (!(key in newest)) {           // older than the last thirty, or never run
+      newest[key] = null;
+      const found = await api("GET", `/runs?owner=${encodeURIComponent(r.owner)}&routine=${encodeURIComponent(r.name)}&limit=1`);
+      newest[key] = found[0] || null;
+    }
+    const el = document.querySelector(`#all-routines [data-key="${CSS.escape(key)}"] .hang`);
+    if (el) hangSteps(el, r);
+  }
+  const of = runsOf;
+  const runs = of ? await api("GET", `/runs?owner=${encodeURIComponent(of.owner)}&routine=${encodeURIComponent(of.name)}&limit=30`) : all;
+  if (of !== runsOf) return;
+  const shown = JSON.stringify([of && of.name, runs]);
+  if (shown === runsShown) return;      // drawn again only when something changed
+  runsShown = shown;
+  $("runs-of").textContent = of ? `Every time ${of.title} ran, newest first.`
+                                : "The last thirty, newest first. Open one for what each step gave.";
+  $("runs-all").classList.toggle("hidden", !of);
+  const box = $("all-runs");
+  const titles = Object.fromEntries(routines.map((r) => [keyOf(r.owner, r.name), r.title]));
+  box.innerHTML = runs.length ? "" : `<li class="empty">${of ? "It hasn't run yet." : "No runs yet."}</li>`;
   for (const run of runs) {
     const done = run.steps.filter((s) => s.state === "done").length;
-    const el = document.createElement("details");
-    el.className = "card";
-    keepOpen(el, "r:" + run.id);
-    el.innerHTML = `<summary><span class="row"><span class="title">${esc(run.routine)}</span>
-      <span class="pill ${esc(run.state)}">${esc(run.state)}</span>
-      <span class="muted">${esc(when(run.created_at))} · ${done}/${run.steps.length} steps · by ${esc(run.started_by)} · ${esc(run.owner)}</span></span></summary>
-      ${run.detail ? `<p class="small">${esc(run.detail)}</p>` : ""}
-      <div class="steps">${run.steps.map((s) => `<div class="step"><span class="pill ${esc(s.state)}">${esc(s.state)}</span>
-        <b>${esc(s.title)}</b> <span class="muted">${esc(SHORT[s.kind] || s.kind)}</span>
-        ${s.why || s.detail ? `<div class="small">${esc(s.why || "")}${s.why && s.detail ? " · " : ""}${esc(s.detail || "")}</div>` : ""}
-        ${s.result ? `<pre>${esc(s.result)}</pre>` : ""}</div>`).join("")}</div>
-      ${["queued", "running", "waiting"].includes(run.state) ? `<div class="buttons"><button class="danger stop">Stop this run</button></div>` : ""}`;
+    const el = document.createElement("li");
+    el.innerHTML = `<details><summary><span class="when">${esc(when(run.created_at))}</span>
+        <span class="out ${esc(run.state)}">${esc(ENDS[run.state] || run.state)}</span>
+        <span class="what">${esc(titles[keyOf(run.owner, run.routine)] || run.routine)}</span>
+        <span class="more">${esc(startedBy(run.started_by))}${run.owner === "local" ? "" : ` for ${esc(run.owner)}`}. ${done} of ${plural(run.steps.length, "step")} done.${run.detail ? " " + esc(cap(run.detail.replace(/ \([\w-]+\)$/, ""))) : ""}</span></summary>
+      <div class="inside">${run.steps.map((s) => `<div class="step"><span class="tick ${esc(s.state)}"></span>
+        <span class="out ${esc(s.state)}">${esc(cap(STATES[s.state] || s.state))}</span>
+        <div><b>${esc(s.title)}</b> <span class="meta">${esc((KINDS[s.kind] || s.kind || "").toLowerCase())}</span>
+        ${s.why ? `<div class="small">${esc(s.why)}</div>` : ""}${s.detail ? `<div class="small">${esc(s.detail)}</div>` : ""}
+        ${s.result ? `<pre>${esc(s.result)}</pre>` : ""}</div></div>`).join("")}
+      ${["queued", "running", "waiting"].includes(run.state) ? `<div class="buttons"><button class="btn danger stop">Stop this run</button></div>` : ""}</div></details>`;
+    const details = el.querySelector("details"), key = "r:" + run.id;
+    details.open = opened.has(key);
+    details.addEventListener("toggle", () => details.open ? opened.add(key) : opened.delete(key));
     const stop = el.querySelector(".stop");
     if (stop) stop.onclick = () => act(() => api("POST", `/runs/${run.id}/stop`));
     box.appendChild(el);
   }
 }
 
+// -- get more: what is ready on this computer, and the marketplace --------------------------
 async function loadTemplates() {
   const { templates, broken } = await api("GET", "/templates");
   const box = $("templates");
   box.innerHTML = "";
   for (const t of templates) {
-    const el = document.createElement("details");
-    el.className = "card";
-    keepOpen(el, "tp:" + t.name);
-    el.innerHTML = `<summary><span class="row"><span class="title">${esc(t.title)}</span><code>${esc(t.name)}</code>
-      <span class="muted">${esc(t.cost)} · ${esc(t.source === "vidhi" ? "comes with Vidhi" : t.source === "mine" ? "this computer's" : "from a marketplace, signed by " + t.signed_by)}</span></span></summary>
-      ${t.about ? `<p class="small">${esc(t.about)}</p>` : ""}
-      <ul class="touches">${t.touches.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
-      <div class="inputs"></div>
-      <label class="f">For (leave as local for yourself; a name for someone in the house)</label>
-      <input type="text" class="owner" value="local">
-      <div class="buttons"><button class="main install">Install</button>
-        <button class="look" title="Every step as it would be installed, read only">Look inside</button></div>`;
+    const el = document.createElement("article");
+    el.className = "item get";
+    const from = t.source === "vidhi" ? "Comes with Vidhi" : t.source === "mine" ? "This computer's own"
+      : "From a marketplace, signed by " + t.signed_by;
+    el.innerHTML = `<div><div class="name">${esc(t.title)}</div>
+        ${t.about ? `<p class="about" title="${esc(t.about.trim())}">${esc(t.about)}</p>` : ""}
+        <p class="meta">${esc(from)}. ${esc(cap(t.cost))}.</p></div>
+      <div class="ops"><button class="btn link look" title="Every step as it would be installed, only to read">Look inside</button>
+        <button class="btn open">Install</button></div>
+      <div class="sheet wide hidden">
+        ${t.inputs.length ? `<h3>Fill in its blanks</h3><div class="inputs"></div>` : ""}
+        <label class="f">Who it's for (local is you; or a name for someone in the house)
+          <input type="text" class="owner" value="local"></label>
+        <h3>What it touches</h3><ul class="touches">${t.touches.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+        <div class="buttons"><button class="btn main install">Install it</button>
+          <button class="btn link shut">Cancel</button></div></div>`;
     const form = inputsForm(t.inputs, {});
-    el.querySelector(".inputs").appendChild(form);
-    el.querySelector(".look").onclick = () => openViewer(t.name).catch((e) => alert(e.message));
-    el.querySelector(".install").onclick = () => act(() => api("POST", "/routines", {
-      template: t.name, inputs: form.read(), owner: el.querySelector(".owner").value.trim() || "local",
-      runner: el.querySelector(".owner").value.trim() && el.querySelector(".owner").value.trim() !== "local" ? "dvara" : "direct" }));
+    if (t.inputs.length) el.querySelector(".inputs").appendChild(form);
+    const sheet = el.querySelector(".sheet"), key = "tp:" + t.name;
+    const open = (yes) => { sheet.classList.toggle("hidden", !yes); el.querySelector(".open").classList.toggle("hidden", yes);
+                            yes ? opened.add(key) : opened.delete(key); };
+    if (opened.has(key)) open(true);
+    el.querySelector(".open").onclick = () => open(true);
+    el.querySelector(".shut").onclick = () => open(false);
+    el.querySelector(".look").onclick = () => { hush(); openViewer(t.name).catch(fail); };
+    el.querySelector(".install").onclick = () => act(async () => {
+      const who = el.querySelector(".owner").value.trim() || "local";
+      await api("POST", "/routines", { template: t.name, inputs: form.read(), owner: who,
+                                       runner: who !== "local" ? "dvara" : "direct" });
+      opened.delete(key);
+      show("routines");
+    }, `${t.title} is installed. Run now tries it; Change says what starts it by itself.`);
     box.appendChild(el);
   }
-  for (const b of broken) box.insertAdjacentHTML("beforeend", `<p class="err small">${esc(b)}</p>`);
+  for (const b of broken) box.insertAdjacentHTML("beforeend", `<p class="err">${esc(b)}</p>`);
 }
 
 async function loadMarket() {
   const box = $("market");
   let said;
   try { said = await api("GET", "/market"); }
-  catch (e) { box.innerHTML = `<p class="err small">${esc(e.message)}</p>`; return; }
+  catch (e) { box.innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
   if (!said.market) {
-    box.innerHTML = `<p class="muted small">${esc(said.detail)}</p>`;
+    box.innerHTML = `<p class="empty">${esc(cap(said.detail))}.</p>`;
     return;
   }
   const trusted = said.trusted.length ? said.trusted.join(", ") : "nobody yet";
-  box.innerHTML = `<p class="muted small"><a href="${esc(said.market)}/market/" target="_blank" rel="noopener">${esc(said.market)}</a>
-    · reviewers you trust: ${esc(trusted)} (<code>vidhi market trust NAME 'KEY'</code>)</p>`;
-  if (!said.listed.length) box.insertAdjacentHTML("beforeend", `<p class="muted small">Nothing listed yet.</p>`);
+  box.innerHTML = `<p class="small">From <a href="${esc(said.market)}/market/" target="_blank" rel="noopener">${esc(said.market)}</a>.
+    Reviewers you trust: ${esc(trusted)}. <code>vidhi market trust NAME 'KEY'</code> adds one.</p>`;
+  if (!said.listed.length) box.insertAdjacentHTML("beforeend", `<p class="empty">Nothing listed yet.</p>`);
   for (const item of said.listed) {
-    const el = document.createElement("div");
-    el.className = "card";
+    const el = document.createElement("article");
+    el.className = "item get";
     const indriya = item.kind === "indriya";
-    el.innerHTML = `<div class="row"><span class="title">${esc(item.title)}</span><code>${esc(item.name)}</code>
-      <span class="muted">${indriya ? "a reading for Prahari" : esc(item.cost)} · reviewed by ${esc(item.reviewer)}</span></div>
-      ${item.about ? `<p class="small">${esc(item.about)}</p>` : ""}
-      <ul class="touches">${(item.touches || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
-      <div class="buttons"><button class="main get">Get it</button></div>`;
-    el.querySelector(".get").onclick = () => act(async () => {
+    el.innerHTML = `<div><div class="name">${esc(item.title)}</div>
+        ${item.about ? `<p class="about" title="${esc(item.about.trim())}">${esc(item.about)}</p>` : ""}
+        <p class="meta">Reviewed by ${esc(item.reviewer)}. ${indriya ? "A reading for Prahari" : esc(cap(item.cost))}.</p>
+        <ul class="touches">${(item.touches || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      <div class="ops"><button class="btn get-it">Get it</button></div>`;
+    el.querySelector(".get-it").onclick = () => act(async () => {
       const got = await api("POST", "/market/get", { name: item.name });
-      alert(`${got.name}, signed by ${got.signed_by}: ` + (got.kind === "indriya"
-        ? `install it in Prahari with: ${got.next}` : "it is under Ready to install now."));
+      return `${item.title}, signed by ${got.signed_by}, is here. ` + (got.kind === "indriya"
+        ? `Install it in Prahari with: ${got.next}` : "Install it from Ready to install.");
     });
     box.appendChild(el);
   }
 }
 
-async function act(fn) {
-  try { await fn(); } catch (e) { alert(e.message); }
-  refresh(true);
+// Do it, say what came of it (``done``, or what ``fn`` gives back as words),
+// and look again.
+async function act(fn, done = "") {
+  hush();
+  try {
+    const got = await fn();
+    const words = typeof got === "string" ? got : done;
+    if (words) say(words);
+  } catch (e) { fail(e); }
+  return refresh(true);
 }
 
 async function refresh(all) {
@@ -630,15 +850,20 @@ async function refresh(all) {
     for (const k of Object.keys(askedOnce)) if (k !== "pages") delete askedOnce[k];
   }
   try {
-    await Promise.all([loadStatus(), loadAsks(), loadRuns(),
-                       ...(all ? [loadRoutines(), loadTemplates(), loadMarket()] : [])]);
+    await Promise.all([loadStatus(), loadAsks(),
+                       (async () => { if (all) await loadRoutines(); await loadRuns(); })(),
+                       ...(all ? [loadTemplates(), loadMarket()] : [])]);
   } catch (e) { if (e.message !== "no token") console.error(e); }
+  clearTimeout(soon);           // one that is going is looked at again sooner
+  if (Object.values(newest).some((run) => run && ["queued", "running"].includes(run.state)))
+    soon = setTimeout(() => { if ($("editor").classList.contains("hidden")) refresh(false); }, 1200);
 }
+let soon = null;
 refresh(true);
 setInterval(() => { if ($("editor").classList.contains("hidden")) refresh(false); }, 5000);
 
 // -- the canvas ------------------------------------------------------------------------
-const W = 176, H = 76, SVGNS = "http://www.w3.org/2000/svg";
+const W = 176, H = 80, SVGNS = "http://www.w3.org/2000/svg";
 let doc = null;          // the routine being drawn, in TOML's own keys
 let owner = "local", original = "";
 let filled = {};       // an installed routine's kept inputs: what its blanks hold now
@@ -665,7 +890,7 @@ async function explainRead(step, el) {
     ? ` <span class="err">${esc(t.name)} is not one of your Prahari readings, so this step will fail. ${list.length ? "Pick one of yours, or make it on Prahari's page." : "Prahari has no readings for you yet: make one on Prahari's page."}</span>` : "";
   if (t.blank) {
     const label = t.spec ? t.spec.label || t.blank : t.blank;
-    el.innerHTML = `<code>{{inputs.${esc(t.blank)}}}</code> is a blank, <i>${esc(label)}</i>, filled when the routine is installed or run (its card's Inputs, or Run now). `
+    el.innerHTML = `<code>{{inputs.${esc(t.blank)}}}</code> is a blank, <i>${esc(label)}</i>, filled when the routine is installed or run (under Change on its row, or Get more). `
       + (t.spec ? "" : `<span class="err">No input called ${esc(t.blank)}: add it under the routine's Inputs.</span> `)
       + (t.name ? (found ? `It holds ${said} now.` : `It holds ${esc(t.name)} now.`) : "Nothing is filled in yet.") + missing;
   } else if (t.name) {
@@ -704,12 +929,12 @@ async function openViewer(name) {
   owner = "local"; original = ""; selected = null; filled = {}; lastRun = null; tried = {};
   $("editor").classList.add("reading");
   $("editor").classList.remove("hidden");
-  document.body.style.overflow = "hidden";
-  placeUnplaced();
+    placeUnplaced();
   draw(); side(); check(false);
 }
 
 function openEditor(r) {
+  hush();
   reading = null;
   $("editor").classList.remove("reading");
   owner = r ? r.owner : "local";
@@ -728,8 +953,7 @@ function openEditor(r) {
     steps: [{ id: "hello", title: "Say hello", notify: "Hello from Vidhi, {{run.date}}", at: [60, 80] }] };
   selected = null;
   $("editor").classList.remove("hidden");
-  document.body.style.overflow = "hidden";
-  placeUnplaced();
+    placeUnplaced();
   draw(); side(); check();
 }
 function fromCard(r) {
@@ -745,9 +969,9 @@ function fromCard(r) {
 }
 
 $("new-routine").onclick = () => openEditor(null);
-$("e-close").onclick = () => { $("editor").classList.add("hidden"); document.body.style.overflow = ""; refresh(true); };
-$("e-add").innerHTML = Object.entries(KINDS).map(([k, label]) =>
-  `<button data-k="${k}" title="Add a step: ${esc(label)}">+ ${esc(SHORT[k])}</button>`).join(" ");
+$("e-close").onclick = () => { $("editor").classList.add("hidden"); hush(); refresh(true); };
+$("e-add").innerHTML = "<span>Add a step:</span>" + Object.entries(KINDS).map(([k, label]) =>
+  `<button data-k="${k}" style="--k: var(--k-${k})">${esc(label)}</button>`).join("");
 $("e-add").querySelectorAll("button").forEach((b) => b.onclick = () => addStep(b.dataset.k));
 
 function newId(kind) {
@@ -865,23 +1089,23 @@ function draw() {
     maxX = Math.max(maxX, x + W + 80); maxY = Math.max(maxY, y + H + 80);
     const g = svgEl("g", { class: "node" + (selected === step.id ? " sel" : ""),
                           transform: `translate(${x},${y})`, tabindex: 0 }, svg);
-    svgEl("rect", { class: "box", width: W, height: H, rx: 9 }, g);
-    svgEl("rect", { class: "band", width: 6, height: H, rx: 3, style: `fill: var(--k-${kind})` }, g);
-    const k = svgEl("text", { x: 16, y: 18, class: "k" }, g);
-    k.textContent = (SHORT[kind] || "?").toUpperCase() + (step.optional ? " · optional" : "");
-    const t = svgEl("text", { x: 16, y: 37 }, g);
+    svgEl("rect", { class: "box", width: W, height: H, rx: 8 }, g);
+    svgEl("rect", { class: "band", x: -6, width: W + 12, height: 6, rx: 1, style: `fill: var(--k-${kind})` }, g);
+    const k = svgEl("text", { x: 12, y: 23, class: "k" }, g);
+    k.textContent = (KINDS[kind] || "?") + (step.optional ? ", optional" : "");
+    const t = svgEl("text", { x: 12, y: 41 }, g);
     const label = step.title || step.id;
-    t.textContent = label.length > 21 ? label.slice(0, 20) + "…" : label;
+    t.textContent = label.length > 20 ? label.slice(0, 19) + "…" : label;
     if (kind === "read") {
       const tg = readTarget(step);
-      const sub = svgEl("text", { x: 16, y: 53, class: "sub" }, g);
+      const sub = svgEl("text", { x: 12, y: 57, class: "sub" }, g);
       const words = tg.name || (tg.blank ? "blank: " + tg.blank : "?");
       sub.textContent = words.length > 24 ? words.slice(0, 23) + "…" : words;
     }
     const got = gotWords(step.id);
     if (got) {
-      const line = svgEl("text", { x: 16, y: 69, class: "got " + got.cls }, g);
-      line.textContent = got.text.length > 25 ? got.text.slice(0, 24) + "…" : got.text;
+      const line = svgEl("text", { x: 12, y: 73, class: "got " + got.cls }, g);
+      line.textContent = got.text.length > 23 ? got.text.slice(0, 22) + "…" : got.text;
     }
     svgEl("title", {}, g).textContent = `${step.id}: ${label}` + (kind === "read" ? ` (reads ${readTarget(step).name || "nothing yet"})` : "")
       + (got ? `\n${got.long}` : "");
@@ -922,7 +1146,7 @@ function inWords(text) {
     const s = doc.steps.find((x) => x.id === root);
     const t = tried[root], row = lastRun && lastRun.steps[root];
     const got = t && t.ok ? t.text : row && row.state === "done" ? row.result : "";
-    return `<b>«${esc(s ? s.title || s.id : root)}${rest && rest !== "value" ? " → " + esc(rest) : ""}»</b>`
+    return `<b>«${esc(s ? s.title || s.id : root)}${rest && rest !== "value" ? ", " + esc(rest) : ""}»</b>`
       + (got ? ` (${esc(String(got).split("\n")[0].slice(0, 40))})` : "");
   });
 }
@@ -932,7 +1156,7 @@ function sayFields(box) {
     if (["id", "title", "after", "after_any", "every", "between", "choices", "repeat", "max_age"].includes(el.dataset.k)) return;
     const said = document.createElement("div");
     said.className = "words";
-    el.after(said);
+    (el.closest("label") || el).after(said);
     const put = () => { said.innerHTML = /\{\{/.test(el.value) ? "Reads as: " + inWords(el.value) : ""; };
     put();
     el.addEventListener("input", put);
@@ -940,8 +1164,8 @@ function sayFields(box) {
 }
 // The step's own Try: done now, nothing kept or sent.
 function tryBox(step) {
-  return `<div class="buttons"><button id="s-try" title="Reads and checks for real; a question or a message is only written out, never sent">Try this step</button>
-    <span class="muted" style="align-self:center">sends nothing, changes nothing</span></div><div id="s-tried"></div>`;
+  return `<div class="buttons"><button class="btn" id="s-try" title="Reads and checks for real; a question or a message is only written out, never sent">Try this step</button>
+    <span class="meta">sends nothing, changes nothing</span></div><div id="s-tried"></div>`;
 }
 function wireTry(step) {
   const b = $("s-try");
@@ -954,7 +1178,7 @@ function wireTry(step) {
   };
   if (tried[step.id]) show(tried[step.id]);
   b.onclick = async () => {
-    b.disabled = true; $("s-tried").innerHTML = `<div class="tried muted">Trying…</div>`;
+    b.disabled = true; $("s-tried").innerHTML = `<div class="tried meta">Trying…</div>`;
     const results = Object.fromEntries(Object.entries(tried).filter(([, t]) => t.ok).map(([k, t]) => [k, t.text]));
     try {
       const out = await api("POST", "/try", { routine: doc, step: step.id, owner, inputs: filled, results });
@@ -1009,9 +1233,9 @@ function startDrag(ev, step, fromPort) {
 
 // -- the side: one step, or the routine itself ------------------------------------------
 function field(label, value, attrs = "", area = false) {
-  return `<label class="f">${esc(label)}</label>` + (area
+  return `<label class="f">${esc(label)}${area
     ? `<textarea ${attrs}>${esc(value)}</textarea>`
-    : `<input type="text" ${attrs} value="${esc(value)}">`);
+    : `<input type="text" ${attrs} value="${esc(value)}">`}</label>`;
 }
 function side() {
   const box = $("side");
@@ -1022,8 +1246,8 @@ function side() {
   const gates = doc.steps.filter((s) => s.id !== step.id && ("check" in s || "repeat" in s ||
                                    ("person" in s && !s.typed && !s.choices_from)));
   const gate = step.only_if || "";
-  let html = `<div class="row"><b>${esc(KINDS[kind])}</b><span class="grow"></span>
-    <button class="link" id="s-back">the routine</button></div>
+  let html = `<div class="row"><h3>${esc(KINDS[kind])}</h3><span class="grow"></span>
+    <button class="btn link" id="s-back">Back to the routine</button></div>
     ${field("Id (other steps use its result as {{" + step.id + "}})", step.id, 'data-k="id"')}
     ${field("Title", step.title || "", 'data-k="title"')}
     ${tryBox(step)}`;
@@ -1033,9 +1257,9 @@ function side() {
       field("Pick (json:a.b, number, number:PATTERN, text:PATTERN; empty: all)", step.pick || "", 'data-k="pick"');
   } else if (kind === "ask") {
     html += field("What to ask (use {{step}} for an earlier result)", step.ask, 'data-k="ask"', true) +
-      `<label class="f"><input type="checkbox" data-k="tools" ${step.tools ? "checked" : ""}> as my agent, with its tools (asks as my rules say)</label>`;
+      `<label class="f tick-box"><input type="checkbox" data-k="tools" ${step.tools ? "checked" : ""}> as my agent, with its tools (asks as my rules say)</label>`;
   } else if (kind === "read") {
-    html += `<label class="f">Reading</label><select id="s-read"><option>…</option></select>
+    html += `<label class="f">Reading<select id="s-read"><option>…</option></select></label>
       <div class="small" id="s-read-said" style="margin-top:6px"></div>` +
       field("Exactly (a reading's name, or {{inputs.NAME}} for a blank)", step.read, 'data-k="read"') +
       field("Read again if older than (5m, 1h; empty: as kept)", step.max_age || "", 'data-k="max_age"');
@@ -1043,15 +1267,15 @@ function side() {
     const tests = ["below", "above", "at_most", "at_least", "equals", "contains", "lacks", "matches"];
     const test = tests.find((t) => t in step) || "below";
     html += field("Value to check", step.check, 'data-k="check"') +
-      `<label class="f">Is it</label><select id="s-test">${tests.map((t) =>
-        `<option ${t === test ? "selected" : ""}>${t}</option>`).join("")}</select>` +
+      `<label class="f">Is it<select id="s-test">${tests.map((t) =>
+        `<option ${t === test ? "selected" : ""}>${t}</option>`).join("")}</select></label>` +
       field("Than / for", step[test] ?? "", 'id="s-against"');
   } else if (kind === "person") {
     html += field("The question", step.person, 'data-k="person"', true) +
-      `<label class="f">I answer with</label><select id="s-answer">${[
+      `<label class="f">I answer with<select id="s-answer">${[
         ["buttons", "Yes / No, or the choices below"], ["found", "one of the lines a step found"],
         ["words", "a few typed words"], ["number", "a typed number"], ["time", "a typed time of day"]]
-        .map(([v, label]) => `<option value="${v}" ${v === answerOf(step) ? "selected" : ""}>${label}</option>`).join("")}</select>` +
+        .map(([v, label]) => `<option value="${v}" ${v === answerOf(step) ? "selected" : ""}>${label}</option>`).join("")}</select></label>` +
       (answerOf(step) === "buttons"
         ? field("Choices, as buttons (two or three, commas; empty: yes or no)", (step.choices || []).join(", "), 'data-k="choices"') : "") +
       (answerOf(step) === "found"
@@ -1063,8 +1287,8 @@ function side() {
     const stops = doc.steps.filter((s) => (step.repeat || []).includes(s.id) &&
                                           ("check" in s || ("person" in s && !s.choices && !s.choices_from && !s.typed)));
     html += field("Steps to do again (ids, commas)", (step.repeat || []).join(", "), 'data-k="repeat"') +
-      `<label class="f">Until this says yes</label><select id="s-until"><option value="">(pick a check it repeats)</option>
-        ${stops.map((s) => `<option ${s.id === step.until ? "selected" : ""}>${esc(s.id)}</option>`).join("")}</select>` +
+      `<label class="f">Until this says yes<select id="s-until"><option value="">(pick a check it repeats)</option>
+        ${stops.map((s) => `<option ${s.id === step.until ? "selected" : ""}>${esc(s.id)}</option>`).join("")}</select></label>` +
       field("At most this many times (1-20)", step.times ?? 3, 'data-k="times" data-num="1"') +
       field("Every (5m at the least; 15m if empty; or a wait for each pass: 15m, 30m, 1h)", [].concat(step.every || []).join(", "), 'data-k="every"');
   } else if (kind === "wait") {
@@ -1076,13 +1300,13 @@ function side() {
   const gateOptions = gates.map((g) => g.choices
     ? g.choices.map((c) => [`${g.id} is ${c}`, `${g.id} was ${c}`])
     : [[g.id, g.id + " said yes"], ["not " + g.id, g.id + " said no"]]).flat();
-  html += `<label class="f">Only if</label><select id="s-gate"><option value="">always</option>
+  html += `<label class="f">Only if<select id="s-gate"><option value="">always</option>
     ${gateOptions.map(([v, label]) =>
-      `<option value="${esc(v)}" ${v === gate ? "selected" : ""}>${esc(label)}</option>`).join("")}</select>
+      `<option value="${esc(v)}" ${v === gate ? "selected" : ""}>${esc(label)}</option>`).join("")}</select></label>
     ${field("Also waits for (ids, commas)", (step.after || []).join(", "), 'data-k="after"')}
     ${field("Runs after any one of (two or more ids; {{any}} is the one that ran)", (step.after_any || []).join(", "), 'data-k="after_any"')}
-    <label class="f"><input type="checkbox" data-k="optional" ${step.optional ? "checked" : ""}> optional: if it fails, go on without it</label>
-    <div class="buttons"><button class="danger" id="s-del">Delete this step</button></div>`;
+    <label class="f tick-box"><input type="checkbox" data-k="optional" ${step.optional ? "checked" : ""}> optional: if it fails, go on without it</label>
+    <div class="buttons"><button class="btn danger" id="s-del">Delete this step</button></div>`;
   box.innerHTML = html;
   $("s-back").onclick = () => { selected = null; draw(); side(); };
   wireTry(step);
@@ -1094,7 +1318,7 @@ function side() {
     if (src) readingsFor(owner).then((list) => {
       const r = list.find((x) => x.name === readTarget(src).name);
       const unit = r ? unitOf(r.thing) : "";
-      if (unit) $("s-against").insertAdjacentHTML("afterend", `<div class="words">in ${esc(unit)}, the unit of ${esc(r.name)}</div>`);
+      if (unit) $("s-against").closest("label").insertAdjacentHTML("afterend", `<div class="words">in ${esc(unit)}, the unit of ${esc(r.name)}</div>`);
     });
   }
   if (kind === "read") {
@@ -1200,23 +1424,23 @@ function renameRefs(old, now) {
 }
 function sideRoutine(box) {
   const inputs = Object.entries(doc.inputs || {});
-  box.innerHTML = `<b>The routine</b>
+  box.innerHTML = `<h3>The routine</h3>
     ${field("Name (one word; can't change once saved)", doc.name, 'data-r="name"' + (original ? " disabled" : ""))}
     ${field("Title", doc.title || "", 'data-r="title"')}
     ${field("What it does, in words", doc.about || "", 'data-r="about"', true)}
-    <label class="f">Inputs: blanks filled when it's installed (use as {{inputs.NAME}})</label>
+    <p class="f small" style="margin:16px 0 0"><b>Blanks</b>, filled when it's installed. A step uses one as <code>{{inputs.NAME}}</code>.</p>
     <div id="r-inputs">${inputs.map(([n, spec], i) => `<div class="grid2" data-i="${i}">
-      <input type="text" data-p="name" value="${esc(n)}" aria-label="name">
-      <select data-p="kind">${["text", "number", "time", "yesno", "account", "channel", "indriya"].map((k) =>
+      <input type="text" data-p="name" value="${esc(n)}" placeholder="name" aria-label="The blank's name">
+      <select data-p="kind" aria-label="What goes in it">${["text", "number", "time", "yesno", "account", "channel", "indriya"].map((k) =>
         `<option ${k === (spec.kind || "text") ? "selected" : ""}>${k}</option>`).join("")}</select>
-      <input type="text" data-p="label" value="${esc(spec.label || "")}" placeholder="what to ask" aria-label="label">
-      <input type="text" data-p="default" value="${esc(spec.default ?? "")}" placeholder="default" aria-label="default">
-    </div><hr style="border:none;border-top:1px dashed var(--line)">`).join("")}</div>
+      <input type="text" data-p="label" value="${esc(spec.label || "")}" placeholder="what to ask" aria-label="What to ask" style="grid-column: 1 / -1">
+      <input type="text" data-p="default" value="${esc(spec.default ?? "")}" placeholder="default" aria-label="Its default" style="grid-column: 1 / -1">
+    </div><hr style="border:0;border-top:1px solid var(--line);margin:12px 0 6px">`).join("")}</div>
     <datalist id="dl-readings"></datalist>
-    <div class="buttons"><button id="r-add-in">+ input</button></div>
+    <div class="buttons"><button class="btn" id="r-add-in">Add a blank</button></div>
     ${field("Accounts it needs (Setu names, commas)", ((doc.needs || {}).setu || []).join(", "), 'data-r="setu"')}
     ${lastRun ? `<p class="small">Each box shows what it gave in the last run (${esc(when(lastRun.when))}, ${esc(lastRun.state)}); <b>Try this step</b> on a step shows what it gives now.</p>` : `<p class="small">Click a step, then <b>Try this step</b>, to see what it gives now.</p>`}
-    <p class="muted">Click a step to change it. Drag a step's right dot onto another step to make that one wait for it. Steps that don't wait on each other run side by side.</p>`;
+    <p class="meta">Click a step to change it. Drag a step's right dot onto another step to make that one wait for it. Steps that don't wait on each other run side by side.</p>`;
   box.querySelectorAll("[data-r]").forEach((el) => el.addEventListener("input", () => {
     const k = el.dataset.r;
     if (k === "setu") {
@@ -1259,10 +1483,10 @@ function sideStepRead(box, step) {
   const kind = kindOf(step);
   const rows = Object.entries(step).filter(([k]) => !["id", "title", "at"].includes(k))
     .map(([k, v]) => `<label class="f">${esc(k === kind ? KINDS[kind] : k)}</label>
-      <pre class="mono" style="white-space:pre-wrap;word-break:break-word;margin:0;background:var(--sunk);padding:8px;border-radius:6px">${esc(typeof v === "string" ? v : JSON.stringify(v, null, 1))}</pre>`);
-  box.innerHTML = `<div class="row"><b>${esc(step.title || step.id)}</b><span class="grow"></span>
-    <button class="link" id="s-back">before you install</button></div>
-    <div class="muted">${esc(KINDS[kind])} · id <code>${esc(step.id)}</code></div>
+      <pre class="mono">${esc(typeof v === "string" ? v : JSON.stringify(v, null, 1))}</pre>`);
+  box.innerHTML = `<div class="row"><h3>${esc(step.title || step.id)}</h3><span class="grow"></span>
+    <button class="btn link" id="s-back">Back</button></div>
+    <div class="meta">${esc(KINDS[kind])}, called <code>${esc(step.id)}</code></div>
     ${kind === "read" ? `<div class="small" id="s-read-said" style="margin-top:6px"></div>` : ""}${tryBox(step)}${rows.join("")}`;
   if (kind === "read") explainRead(step, $("s-read-said"));
   wireTry(step);
@@ -1274,7 +1498,7 @@ function sideBefore(box) {
     : r.source === "mine" ? "this computer's own template"
     : `from a marketplace: ${r.signed}`;
   const inputs = Object.entries(doc.inputs || {});
-  box.innerHTML = `<b>Before you install</b>
+  box.innerHTML = `<h3>Before you install</h3>
     <p class="small">${esc(doc.title || doc.name)}: <code>${esc(doc.name)}</code>, version ${esc(doc.version || "1")}${doc.author ? ", by " + esc(doc.author) : ""}. ${esc(from[0].toUpperCase() + from.slice(1))}.</p>
     ${doc.about ? `<p class="small">${esc(doc.about)}</p>` : ""}
     ${r.look_closer.length
@@ -1288,10 +1512,11 @@ function sideBefore(box) {
     <div class="small">${r.steps} steps, ${esc(r.cost)}</div>
     <label class="f">Blanks you fill when you install it</label>
     <div class="small">${inputs.length ? inputs.map(([n, spec]) => `${esc(spec.label || n)}${"default" in spec ? ` (default ${esc(spec.default)})` : ""}`).join("<br>") : "none"}</div>
-    <p class="muted">Click a step to read everything in it; TOML shows the exact file that would be installed. Installing runs nothing: each run waits for you, a schedule or a watch, and follows your permissions. Install it from its card, after filling its blanks.</p>`;
+    <p class="meta">Click a step to read everything in it; TOML shows the exact file that would be installed. Installing runs nothing: each run waits for you, a schedule or a watch, and follows your permissions. Install it from Get more, after filling its blanks.</p>`;
 }
 
 // -- checking, saving -------------------------------------------------------------------
+const titleOf = (id) => { const s = doc.steps.find((x) => x.id === id); return s ? s.title || id : id; };
 function check(soon = true) {
   clearTimeout(checkTimer);
   checkTimer = setTimeout(async () => {
@@ -1299,10 +1524,12 @@ function check(soon = true) {
     catch (e) { last = { ok: false, error: e.message }; }
     $("e-name").textContent = doc.title || doc.name;
     $("verdict").innerHTML = last.ok
-      ? `<span class="okc">Reads.</span> ${esc(last.cost)} · runs as: ${last.waves.map((w, i) =>
-          `<b>${i + 1}.</b> ${w.map(esc).join(" + ")}`).join(" → ")}
-         <ul class="touches">${last.touches.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`
+      ? `<span class="okc">No mistakes.</span> ${esc(cap(last.cost))}. In order: ${last.waves.map((w, i) =>
+          `<b>${i + 1}</b> ${w.map((id) => esc(titleOf(id))).join(", ")}${w.length > 1 ? " together" : ""}`).join("; ")}.
+         <details ${opened.has("v") ? "open" : ""}><summary>What it touches</summary><ul class="touches">${last.touches.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></details>`
       : `<span class="err">Not yet: ${esc(last.error)}</span>`;
+    const more = $("verdict").querySelector("details");
+    if (more) more.ontoggle = () => more.open ? opened.add("v") : opened.delete("v");
   }, soon ? 250 : 0);
 }
 $("e-arrange").onclick = async () => {
@@ -1319,21 +1546,22 @@ $("e-toml").onclick = () => {
   const box = $("side");
   selected = null;
   if (reading) {
-    box.innerHTML = `<b>The exact file</b><span class="muted"> · what installing keeps, byte for byte</span>
-      <textarea readonly style="min-height:60vh">${esc(reading.toml)}</textarea>
-      <div class="buttons"><button id="t-back">Back</button></div>`;
+    box.innerHTML = `<h3>The exact file</h3><p class="meta">What installing keeps, byte for byte.</p>
+      <textarea readonly class="mono" aria-label="The exact file" style="min-height:60vh">${esc(reading.toml)}</textarea>
+      <div class="buttons"><button class="btn" id="t-back">Back</button></div>`;
     $("t-back").onclick = () => side();
     return;
   }
   if (!last) return;
-  box.innerHTML = `<b>As TOML</b><span class="muted"> · paste a routine here to draw it</span>
-    <textarea id="t-text" style="min-height:60vh">${esc(last.toml || "")}</textarea>
-    <div class="buttons"><button id="t-use">Draw this</button><button id="t-back">Back</button></div>`;
+  box.innerHTML = `<h3>As TOML</h3><p class="meta">Paste a routine here to draw it.</p>
+    <textarea class="mono" aria-label="The routine as TOML" id="t-text" style="min-height:60vh">${esc(last.toml || "")}</textarea>
+    <div class="buttons"><button class="btn main" id="t-use">Draw this</button><button class="btn" id="t-back">Back</button></div>`;
   $("t-back").onclick = () => side();
   $("t-use").onclick = async () => {
-    const said = await api("POST", "/check", { toml: $("t-text").value });
-    if (!said.ok) return alert(said.error);
-    if (original && said.routine.name !== original) return alert(`This is ${original}; a new name is a new routine.`);
+    hush();
+    const said = await api("POST", "/check", { toml: $("t-text").value }).catch((e) => ({ ok: false, error: e.message }));
+    if (!said.ok) return fail(said.error);
+    if (original && said.routine.name !== original) return fail(`This is ${original}; a new name is a new routine.`);
     doc = said.routine; placeUnplaced(); draw(); side(); check();
   };
 };
@@ -1341,19 +1569,19 @@ $("e-save").onclick = async () => {
   try {
     if (original) {
       const said = await api("PUT", `/routines/${encodeURIComponent(owner)}/${encodeURIComponent(original)}`, { routine: doc });
-      alert("Saved." + (said.said && said.said.length ? "\n" + said.said.join("\n") : ""));
+      say("Saved." + (said.said && said.said.length ? "\n" + said.said.join("\n") : ""));
     } else {
       await api("POST", "/routines", { routine: doc, owner });
       original = doc.name;
-      alert(`Saved ${doc.name}. Fill its inputs and press Run now on its card.`);
+      say(`Saved ${doc.title || doc.name}. Close this, fill its blanks under Change, and press Run now.`);
       side();
     }
-  } catch (e) { alert(e.message); }
+  } catch (e) { fail(e); }
 };
 $("e-template").onclick = async () => {
   try { const said = await api("POST", "/templates", { routine: doc });
-        alert("Kept as a template: " + said.saved); }
-  catch (e) { alert(e.message); }
+        say("Kept as a template: " + said.saved); }
+  catch (e) { fail(e); }
 };
 </script>
 </body>

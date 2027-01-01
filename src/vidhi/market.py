@@ -911,13 +911,18 @@ def page(shop: Market, base: str = "") -> bytes:
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vidhi marketplace</title><style>
-:root {{ color-scheme: light dark; --bg: #faf8f3; --ink: #1d1b16; --soft: #6f6a62; }}
-@media (prefers-color-scheme: dark) {{ :root {{ --bg: #17161a; --ink: #ece8df;
-  --soft: #a49e94; }} }}
-body {{ background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif;
+:root {{ color-scheme: light dark; --bg: #fffef9; --ink: #2d3561; --soft: #565b78;
+  --sunk: #fdf3e2; --line: #e67300; }}
+@media (prefers-color-scheme: dark) {{ :root {{ --bg: #12162b; --ink: #eef0f8;
+  --soft: #b6bcd8; --sunk: #1c2140; }} }}
+html {{ border-top: 6px solid var(--line); }}
+html, body {{ background: var(--bg); }}
+body {{ color: var(--ink); font: 16px/1.5 system-ui, sans-serif;
   max-width: 46rem; margin: 0 auto; padding: 1.5rem 16px; }}
+h1, h2 {{ font-family: Georgia, serif; line-height: 1.2; }}
 small, .soft {{ color: var(--soft); }} li {{ margin: .6rem 0; }}
-pre {{ white-space: pre-wrap; word-break: break-all; font-size: 13px; }}
+pre {{ white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px;
+  background: var(--sunk); border-radius: 8px; padding: 10px 12px; }}
 </style></head><body>
 <h1>Vidhi marketplace</h1>
 <p class="soft">Routines and readings people wrote, each read and signed by a reviewer
