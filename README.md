@@ -380,3 +380,5 @@ deploy/
 `uv run pytest` runs the tests (180); `uv run ruff check src tests` the
 lint. No dependencies: the standard library, plus OpenSSH's `ssh-keygen`
 for signatures.
+GitHub runs the same on every push and pull request, on a clean machine with
+no key and no model; a failed run says which test broke on its own page.
